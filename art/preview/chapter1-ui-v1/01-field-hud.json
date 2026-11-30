@@ -1,0 +1,10 @@
+{
+  "id": "01-field-hud",
+  "file": "art/preview/chapter1-ui-v1/01-field-hud.png",
+  "model": "gpt-image-2.6-sunburst",
+  "size": "2560x1440",
+  "quality": "high",
+  "prompt": "Use case: ui-mockup\nAsset type: full-screen Windows gameplay UI concept for the shipped game Wancheng-Chapter1, chapter one, Chen An\nScene/backdrop: the documented 214 CE siege of Wancheng at dawn, rammed-earth city wall, ordinary Wu soldiers, muddy approach and a wooden supply cart. Keep the scene consistent across all four screens.\nStyle/medium: realistic playable third-person 3D game screenshot with a restrained, legible in-game UI. Grounded historical materials, worn hemp clothing and earthwork fortifications. No poster treatment.\nComposition/framing: landscape PC game capture, 16:9, 2560x1440. Follow the documented over-the-shoulder camera for Chen An gameplay. Keep interface elements clear and away from the central action.\nUI visual language: compact flat paper-and-ink treatment, warm grey paper, charcoal text, restrained cinnabar red. Consistent typography, alignment and spacing across the series. Practical interface, not decorative calligraphy.\nConstraints: render only the quoted Chinese UI strings exactly once each on the page. Respect the shipped controls WASD, mouse look, Shift, E, Tab and Esc. No health bar, stamina meter, minimap, modern firearms, fantasy armor, Japanese styling, Ming or Qing clothing, extra buttons, extra labels or watermark.\nPrimary request: redesign the normal exploration HUD while Chen An follows the distinctive horizontal-band squad flag toward the supply team. Show an ordinary young infantryman from the documented shoulder camera, the flag ahead, Wu Cheng and the wooden cart farther along the muddy approach. Keep the screen mostly unobstructed.\nText (verbatim): \"皖城之战 · 第一章 陈安\"; \"认旗归队\"; \"W A S D 移动\"; \"Shift 快跑\"; \"E 应答\"; \"Tab 军令\"; \"Esc 暂停\".\nComposition detail: a small chapter and objective strip in the upper left; a subtle interaction hint only when Wu Cheng is in view; compact key hints along the lower edge.",
+  "bytes": 4792321,
+  "generated_at": "2026-11-29T23:48:29.3647558+08:00"
+}

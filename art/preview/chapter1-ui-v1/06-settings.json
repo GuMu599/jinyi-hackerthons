@@ -1,0 +1,10 @@
+{
+  "id": "06-settings",
+  "file": "art/preview/chapter1-ui-v1/06-settings.png",
+  "model": "gpt-image-2.6-sunburst",
+  "size": "2560x1440",
+  "quality": "high",
+  "prompt": "Create one complete 16:9 Windows PC game UI mockup for the historical narrative game 皖城之战, chapter one, 陈安. Ground the ambient full-bleed 3D background in an Eastern Han earthen fortification at cool misty dawn, rough hemp and timber, subdued natural light. Use a coherent paper-and-ink UI: warm unbleached paper #e8e0cf, carbon ink #1a1714, thin straight rules and small cinnabar #a8322a active marks with legible modern Chinese serif typography. Keep quiet spacing and clear hierarchy at actual screen scale. Design a functional game interface with a flat straight-on layout. A single screen, no device frame, no diagrams or external labels, no watermark. All UI text must be legible, in simplified Chinese, with the exact strings requested. Do not add decorative text.\r\nDesign a proposed in-game settings page with a clearly dimmed 3D battlefield visible behind a rectangular warm paper panel. Place a single page title “设置” above three groups, “画面”, “声音”, “操作”. Include “显示模式” with legible options “全屏” and “窗口”, and a compact “分辨率” selector showing “1920 × 1080”. Use separate horizontal sliders for “主音量”, “音乐”, “音效”, and “鼠标灵敏度”. The bottom action row contains “恢复默认”, “返回”, and the primary “应用”. No extra tabs or numeric percentages. Keep all text straight, properly aligned, and easy to read. Use one cinnabar focus indicator on the primary action.",
+  "bytes": 4134609,
+  "generated_at": "2026-11-30T09:00:51.9724373+08:00"
+}

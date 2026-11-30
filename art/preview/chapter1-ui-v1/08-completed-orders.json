@@ -1,0 +1,10 @@
+{
+  "id": "08-completed-orders",
+  "file": "art/preview/chapter1-ui-v1/08-completed-orders.png",
+  "model": "gpt-image-2.6-sunburst",
+  "size": "2560x1440",
+  "quality": "high",
+  "prompt": "Create one 16:9 immersive Windows PC game UI mockup. The historical narrative game is 皖城之战, chapter one, 陈安. This is the completed military orders panel, opened from the chapter ending. Behind it show a dim, cool dawn 3D view of a closed timber city gate in a simple Eastern Han rammed-earth wall and a stalled supply cart. Use a narrow, right-aligned warm-gray paper overlay, hairline rules, clear modern Chinese serif typography, near-black ink and a single muted cinnabar status mark. Main title “军令”. Status “已完成”. Heading “金鼓旌旗”. Show the quotation “言不相闻，故为金鼓；视不相见，故为旌旗。” with the attribution “《孙子·军争》”. Beneath it, small but clearly readable text in two separate lines: “喊话未必传得到每个人，金鼓与旌旗帮助军队统一行动。” and “你循旗归队，体验的就是这种作用。” Put the action “返回” at the foot. Use these exact strings once each, simplified Chinese, no additional text. No map, tabs, watermark, collage or image frame. Legibility is more important than decoration.",
+  "bytes": 4356871,
+  "generated_at": "2026-11-30T09:07:39.9741845+08:00"
+}

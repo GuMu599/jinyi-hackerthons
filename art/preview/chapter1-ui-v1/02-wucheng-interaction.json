@@ -1,0 +1,10 @@
+{
+  "id": "02-wucheng-interaction",
+  "file": "art/preview/chapter1-ui-v1/02-wucheng-interaction.png",
+  "model": "gpt-image-2.6-sunburst",
+  "size": "2560x1440",
+  "quality": "high",
+  "prompt": "Use case: ui-mockup\nAsset type: full-screen Windows gameplay UI concept for the shipped game Wancheng-Chapter1, chapter one, Chen An\nScene/backdrop: the documented 214 CE siege of Wancheng at dawn, rammed-earth city wall, ordinary Wu soldiers, muddy approach and a wooden supply cart. Keep the scene consistent across all four screens.\nStyle/medium: realistic playable third-person 3D game screenshot with a restrained, legible in-game UI. Grounded historical materials, worn hemp clothing and earthwork fortifications. No poster treatment.\nComposition/framing: landscape PC game capture, 16:9, 2560x1440. Follow the documented over-the-shoulder camera for Chen An gameplay. Keep interface elements clear and away from the central action.\nUI visual language: compact flat paper-and-ink treatment, warm grey paper, charcoal text, restrained cinnabar red. Consistent typography, alignment and spacing across the series. Practical interface, not decorative calligraphy.\nConstraints: render only the quoted Chinese UI strings exactly once each on the page. Respect the shipped controls WASD, mouse look, Shift, E, Tab and Esc. No health bar, stamina meter, minimap, modern firearms, fantasy armor, Japanese styling, Ming or Qing clothing, extra buttons, extra labels or watermark.\nPrimary request: redesign the interaction and dialogue state immediately after the player approaches Wu Cheng and presses E. Frame Wu Cheng beside the supply cart, with Chen An visible from behind. The subtitle remains readable without covering either character's face or the cart.\nText (verbatim): \"皖城之战 · 第一章 陈安\"; speaker label \"吴成\"; dialogue \"能动就应一声！\"; small control hint \"E 应答\".\nComposition detail: one low, wide subtitle strip with a clear speaker label and a separate compact interaction hint. No portrait window and no tutorial popup.",
+  "bytes": 4797479,
+  "generated_at": "2026-11-29T23:55:56.3091268+08:00"
+}
