@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="皖城之战第一章 UI 素材、透明分层和磨砂对话框。">
+  <title>皖城之战 · 第一章 UI 素材库</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dialogue.css">
+  <script src="data.js" defer></script>
+  <script src="viewer.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div>
+      <p class="chapter">皖城之战 · 第一章</p>
+      <h1>UI 素材库</h1>
+      <p class="summary" id="summary"></p>
+    </div>
+    <div class="downloads" aria-label="整包与字体">
+      <a href="fonts/NotoSerifSC-VF.ttf" download>字体 TTF</a>
+      <a href="fonts/OFL-NotoSerifSC.txt" download>OFL 授权</a>
+      <a class="primary" href="../chapter1-ui-components.zip" download>下载交付包 <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <h2>页面</h2>
+      <nav id="page-nav" aria-label="效果图页面"></nav>
+    </aside>
+
+    <div class="content">
+      <section class="preview" aria-labelledby="page-title">
+        <div class="preview-header">
+          <h2 id="page-title"></h2>
+          <div class="layers" id="layers" role="group" aria-label="预览图层"></div>
+        </div>
+        <div class="stage checker" id="stage"></div>
+        <div class="preview-footer">
+          <p id="layer-info"></p>
+          <a id="layer-download" download>下载当前图层 <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+
+      <section class="asset-section" aria-labelledby="assets-title">
+        <div class="asset-header">
+          <div><h2 id="assets-title">独立组件</h2><p id="asset-count"></p></div>
+          <label class="search"><span>搜索组件</span><input id="asset-search" type="search" placeholder="例如：印章、旗帜、标题"></label>
+        </div>
+        <div class="assets" id="assets"></div>
+        <p id="empty" hidden>当前页面没有匹配的组件。</p>
+      </section>
+
+      <footer class="footer">
+        <a href="交付说明.md" download>交付说明</a>
+        <a href="manifest.json" download>组件坐标与文案</a>
+        <a href="dialogue.css" download>磨砂对话样式</a>
+        <a href="https://fonts.google.com/noto/specimen/Noto+Serif+SC">Noto Serif SC 官方页</a>
+      </footer>
+    </div>
+  </main>
+
+  <dialog id="asset-dialog">
+    <div class="asset-dialog-header">
+      <h2 id="detail-title"></h2>
+      <form method="dialog"><button class="close">关闭 <span aria-hidden="true">×</span></button></form>
+    </div>
+    <div class="detail-stage checker"><img id="detail-image" alt=""></div>
+    <div class="asset-dialog-footer"><p id="detail-meta"></p><a id="detail-download" class="primary" download>下载 PNG ↓</a></div>
+  </dialog>
+</body>
+</html>
