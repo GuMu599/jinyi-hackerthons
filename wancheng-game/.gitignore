@@ -1,0 +1,12 @@
+/Builds/
+.DS_Store
+Thumbs.db
+/UnityProject/[Oo]bj/
+/UnityProject/.vs/
+/UnityProject/Tools/__pycache__/
+
+# 发行方样品及其 Unity 适配文件
+/UnityProject/Assets/SanGuoSiegeKit/
+/UnityProject/Assets/SanGuoSiegeKit.meta
+/UnityProject/Assets/Wancheng/Resources/WanchengKit/
+/UnityProject/Assets/Wancheng/Resources/WanchengKit.meta

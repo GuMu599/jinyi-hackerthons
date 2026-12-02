@@ -1,0 +1,12 @@
+Wancheng Chapter 1 — 3D character assets
+
+Veteran.fbx uses “Spear soldier” by Polyfork (© 2026 Polyfork).
+Source: https://polyfork.dev/asset/spear-soldier-base
+
+TransportSoldier.fbx uses “Crossbowman” by Polyfork (© 2026 Polyfork).
+Source: https://polyfork.dev/asset/crossbowman-4bf6b1
+
+Both underlying models are used under the Creative Commons Attribution 4.0 International license.
+License: https://creativecommons.org/licenses/by/4.0/
+
+Changes in Wancheng: local Unity import settings, character poses and role adaptations, with selected original props hidden or replaced. The FBX files are the creator's original native downloads.

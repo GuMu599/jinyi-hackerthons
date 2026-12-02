@@ -1,0 +1,40 @@
+newmtl Armor
+Ka 0.45 0.45 0.45
+Kd 1.00 1.00 1.00
+Ks 0.10 0.10 0.10
+Ns 28.0
+illum 2
+map_Kd NeutralAtlas.jpg
+
+newmtl Cloth
+Ka 0.45 0.45 0.45
+Kd 1.00 1.00 1.00
+Ks 0.10 0.10 0.10
+Ns 12.0
+illum 2
+map_Kd NeutralAtlas.jpg
+
+newmtl Skin
+Ka 0.45 0.45 0.45
+Kd 1.00 1.00 1.00
+Ks 0.10 0.10 0.10
+Ns 15.0
+illum 2
+map_Kd NeutralAtlas.jpg
+
+newmtl Trim
+Ka 0.45 0.45 0.45
+Kd 1.00 1.00 1.00
+Ks 0.10 0.10 0.10
+Ns 25.0
+illum 2
+map_Kd NeutralAtlas.jpg
+
+newmtl Boots
+Ka 0.45 0.45 0.45
+Kd 1.00 1.00 1.00
+Ks 0.10 0.10 0.10
+Ns 14.0
+illum 2
+map_Kd NeutralAtlas.jpg
+

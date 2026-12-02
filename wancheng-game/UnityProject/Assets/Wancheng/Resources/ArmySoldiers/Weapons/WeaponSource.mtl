@@ -1,0 +1,56 @@
+newmtl Edge
+Ka 0.45 0.45 0.45
+Kd 1.00 1.00 1.00
+Ks 0.22 0.22 0.22
+Ns 16.0
+illum 2
+map_Kd WeaponAtlas.jpg
+
+newmtl Ferrule
+Ka 0.45 0.45 0.45
+Kd 1.00 1.00 1.00
+Ks 0.22 0.22 0.22
+Ns 16.0
+illum 2
+map_Kd WeaponAtlas.jpg
+
+newmtl Pommel
+Ka 0.45 0.45 0.45
+Kd 1.00 1.00 1.00
+Ks 0.22 0.22 0.22
+Ns 16.0
+illum 2
+map_Kd WeaponAtlas.jpg
+
+newmtl Grip
+Ka 0.45 0.45 0.45
+Kd 1.00 1.00 1.00
+Ks 0.10 0.10 0.10
+Ns 16.0
+illum 2
+map_Kd WeaponAtlas.jpg
+
+newmtl Lacquer
+Ka 0.45 0.45 0.45
+Kd 1.00 1.00 1.00
+Ks 0.10 0.10 0.10
+Ns 16.0
+illum 2
+map_Kd WeaponAtlas.jpg
+
+newmtl BowWood
+Ka 0.45 0.45 0.45
+Kd 1.00 1.00 1.00
+Ks 0.10 0.10 0.10
+Ns 16.0
+illum 2
+map_Kd BowSource.jpg
+
+newmtl String
+Ka 0.45 0.45 0.45
+Kd 1.00 1.00 1.00
+Ks 0.10 0.10 0.10
+Ns 16.0
+illum 2
+map_Kd BowSource.jpg
+

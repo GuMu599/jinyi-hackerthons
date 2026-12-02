@@ -1,0 +1,8 @@
+Brown Mud 03 (albedo and OpenGL normal), Poly Haven
+https://polyhaven.com/a/brown_mud_03
+
+Old Planks 02 (albedo), Poly Haven
+https://polyhaven.com/a/old_planks_02
+
+Source textures are licensed CC0.
+https://polyhaven.com/license
