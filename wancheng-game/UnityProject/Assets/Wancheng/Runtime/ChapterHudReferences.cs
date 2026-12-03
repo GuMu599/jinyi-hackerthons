@@ -92,14 +92,22 @@ namespace Wancheng
         private void DrawAuthoredTitle(Rect viewport)
         {
             Vector2 right = RightAnchor(viewport);
-            DrawReference("home", "paper-wash", new Vector2(right.x, 0));
+
+            // 纸质底不再是固定矩形：按标题、开始键、设置键的实际占位算出覆盖范围，
+            // 这样 4:3、21:9 这类非 16:9 屏上按钮不会掉到纸外。
+            Rect eyebrow = ReferenceRect("home", "eyebrow", right);
+            Rect begin = ReferenceRect("home", "start", right);
+            var settings = new Rect(begin.x + 54, begin.yMax + 14, begin.width - 108, 43);
+            float washLeft = Mathf.Min(eyebrow.x, Mathf.Min(begin.x, settings.x)) - 120f * AuthoredScale;
+            float washBottom = Mathf.Min(viewport.height - 8f, settings.yMax + 80f * AuthoredScale);
+            var wash = new Rect(washLeft, 0f, viewport.width - washLeft, washBottom);
+            Paint(wash, Color.white, ReferenceImage("home", "paper-wash"));
+
             DrawReferenceGroup("home", HomeHeading, right);
 
-            Rect begin = ReferenceRect("home", "start", right);
             if (DrawReferenceButton("home", "start", "start-label", begin, right))
                 StartRequested?.Invoke();
 
-            var settings = new Rect(begin.x + 54, begin.yMax + 14, begin.width - 108, 43);
             bool hover = settings.Contains(Event.current.mousePosition);
             if (hover)
                 Paint(settings, Opacity(PaperLine, 0.16f));

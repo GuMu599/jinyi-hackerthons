@@ -35,6 +35,7 @@ namespace Wancheng
         private Texture2D paperTexture, paperBrush, brushTexture, focusDot;
         private Texture2D fieldControls, fieldInteraction, fieldObjectiveMark, fieldTargetMark;
         private Texture2D dialoguePaper, dialogueSpeakerPlate, dialogueRule, dialogueAnswerPlate;
+        private Texture2D softButton;
         private Texture2D[] fieldControlPieces;
         private Texture2D interactionKey;
         private Texture2D keyCapTexture;
@@ -65,6 +66,7 @@ namespace Wancheng
             dialogueSpeakerPlate = Resources.Load<Texture2D>("PaperUi/speaker-plate");
             dialogueRule = Resources.Load<Texture2D>("PaperUi/dialogue-rule");
             dialogueAnswerPlate = Resources.Load<Texture2D>("PaperUi/answer-plate");
+            softButton = Resources.Load<Texture2D>("PaperUi/soft-button");
             interactionKey = Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-interaction-key");
             keyCapTexture = Resources.Load<Texture2D>("PaperUi/key-cap");
             fieldControlPieces = new[]
@@ -175,7 +177,7 @@ namespace Wancheng
                 bool showAnswer = game.CurrentHint.IndexOf("E", StringComparison.OrdinalIgnoreCase) >= 0 ||
                     game.CurrentHint.Contains("应答");
                 float totalWidth = Mathf.Min(viewport.width * .945f, 1210f);
-                float speakerWidth = hasSpeaker ? totalWidth * .092f : 0f;
+                float speakerWidth = hasSpeaker ? totalWidth * .086f : 0f;
                 float answerWidth = showAnswer ? totalWidth * .088f : 0f;
                 float answerGap = showAnswer ? 6f : 0f;
                 float lineWidth = totalWidth - speakerWidth - answerWidth - answerGap;
@@ -184,16 +186,19 @@ namespace Wancheng
                 float x = (viewport.width - totalWidth) * .5f;
                 float y = viewport.height - 76f - height;
 
+                var dialogue = new Rect(x + speakerWidth, y, lineWidth, height);
+                // 白底向左多铺一段压在发言牌下面，红底落在白底之上
+                var paper = new Rect(x, y, speakerWidth + lineWidth, height);
+                Draw(paper, dialoguePaper != null ? Color.white : Shade, dialoguePaper);
+
                 if (hasSpeaker)
                 {
-                    var speaker = new Rect(x, y, speakerWidth, height);
+                    var speaker = new Rect(x + 8f, y, speakerWidth - 8f, height);
                     Draw(speaker, Color.white, dialogueSpeakerPlate);
                     GUI.Label(new Rect(speaker.x, speaker.y - 4f, speaker.width, speaker.height), game.CurrentSpeaker,
                         game.CurrentSpeaker.IndexOf('\n') >= 0 ? dialogueNameSmall : dialogueName);
                 }
 
-                var dialogue = new Rect(x + speakerWidth, y, lineWidth, height);
-                Draw(dialogue, dialoguePaper != null ? Color.white : Shade, dialoguePaper);
                 if (dialogueRule != null)
                     Draw(new Rect(hasSpeaker ? dialogue.x - 4f : dialogue.x + 8f, y + (height - 40f) * .5f, 6f, 40f), Color.white, dialogueRule);
                 GUI.Label(new Rect(dialogue.x + 31f, y - 4f, lineWidth - 43f, height), line, dialogueText);
@@ -477,7 +482,7 @@ namespace Wancheng
         private bool DrawButton(Rect bounds, string name, bool filled, Texture2D frame = null)
         {
             bool hover = bounds.Contains(Event.current.mousePosition);
-            Texture2D art = frame != null ? frame : (filled ? completePrimary : completeSecondary);
+            Texture2D art = frame != null ? frame : (filled ? completePrimary : (softButton != null ? softButton : completeSecondary));
             bool clicked = GUI.Button(bounds, GUIContent.none, GUIStyle.none);
             Draw(bounds, hover ? new Color(.93f, .89f, .82f) : Color.white, art);
             GUI.Label(bounds, name, filled ? primary : button);

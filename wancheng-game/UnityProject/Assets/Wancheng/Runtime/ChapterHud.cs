@@ -424,7 +424,7 @@ namespace Wancheng
             bool hasName = !string.IsNullOrEmpty(name);
             bool showAnswer = AnswerAnchor != null;
             float totalWidth = Mathf.Min(viewport.width * .945f, 1210f);
-            float speakerWidth = hasName ? totalWidth * .092f : 0f;
+            float speakerWidth = hasName ? totalWidth * .086f : 0f;
             float answerWidth = showAnswer ? totalWidth * .088f : 0f;
             float answerGap = showAnswer ? 6f : 0f;
             float lineWidth = totalWidth - speakerWidth - answerWidth - answerGap;
@@ -433,16 +433,17 @@ namespace Wancheng
             float x = (viewport.width - totalWidth) * .5f;
             float y = viewport.height - 76f - height;
 
+            var linePlate = new Rect(x + speakerWidth, y, lineWidth, height);
+            // 白底向左多铺一段压在发言牌下面，红底落在白底之上
+            Paint(new Rect(x, y, speakerWidth + lineWidth, height), Color.white, dialogueBody);
+
             if (hasName)
             {
-                var namePlate = new Rect(x, y, speakerWidth, height);
+                var namePlate = new Rect(x + 8f, y, speakerWidth - 8f, height);
                 Paint(namePlate, Color.white, dialogueSpeaker);
                 GUI.Label(new Rect(namePlate.x, namePlate.y - 4f, namePlate.width, namePlate.height), name,
                     name.IndexOf('\n') >= 0 ? dialogueNameSmall : dialogueName);
             }
-
-            var linePlate = new Rect(x + speakerWidth, y, lineWidth, height);
-            Paint(linePlate, Color.white, dialogueBody);
             if (dialogueRule != null)
                 Paint(new Rect(hasName ? linePlate.x - 4f : linePlate.x + 8f, y + (height - 40f) * .5f, 6f, 40f), Color.white, dialogueRule);
             GUI.Label(new Rect(linePlate.x + 31f, y - 4f, lineWidth - 43f, height), line, dialogueInk);
