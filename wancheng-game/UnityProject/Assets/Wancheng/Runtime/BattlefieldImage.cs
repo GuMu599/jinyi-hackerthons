@@ -70,12 +70,13 @@ namespace Wancheng
 
         private void CaptureFrostedFrame(RenderTexture source)
         {
-            if (ReferenceEquals(source, null))
+            if (ReferenceEquals(source, null) || source == null)
                 return;
 
             int width = Mathf.Max(1, source.width / FrostedDownsample);
             int height = Mathf.Max(1, source.height / FrostedDownsample);
-            if (ReferenceEquals(frostedFrame, null) || frostedFrame.width != width || frostedFrame.height != height)
+            if (ReferenceEquals(frostedFrame, null) || frostedFrame == null ||
+                frostedFrame.width != width || frostedFrame.height != height)
             {
                 ReleaseFrostedFrame();
                 frostedFrame = new RenderTexture(width, height, 0, RenderTextureFormat.Default)
@@ -92,7 +93,7 @@ namespace Wancheng
 
         internal void DrawFrostedGlass(Rect bounds, Rect viewport)
         {
-            if (ReferenceEquals(frostedFrame, null) || viewport.width <= 0f || viewport.height <= 0f)
+            if (ReferenceEquals(frostedFrame, null) || frostedFrame == null || viewport.width <= 0f || viewport.height <= 0f)
                 return;
 
             const float roundedCornerInset = 12f;
@@ -114,7 +115,7 @@ namespace Wancheng
 
         private void ReleaseFrostedFrame()
         {
-            if (ReferenceEquals(frostedFrame, null))
+            if (ReferenceEquals(frostedFrame, null) || frostedFrame == null)
                 return;
 
             frostedFrame.Release();
