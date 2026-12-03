@@ -718,14 +718,17 @@ namespace Wancheng
         {
             serif = Resources.Load<Font>("WanchengSerif");
             sans = Resources.Load<Font>("WanchengSans");
-            title = Style(serif, 27, Ink, TextAnchor.MiddleLeft);
+            title = Style(serif, 28, Ink, TextAnchor.MiddleLeft);
+            title.fontStyle = FontStyle.Bold;
             body = Style(serif, 22, Ink, TextAnchor.UpperLeft, true);
             small = Style(sans, 19, Ink, TextAnchor.MiddleLeft, true);
             objective = Style(serif, 19, Ivory, TextAnchor.MiddleLeft, true);
             action = Style(sans, 17, Ivory, TextAnchor.MiddleLeft);
             center = Style(serif, 20, Ivory, TextAnchor.MiddleCenter);
-            button = Style(serif, 21, Ink, TextAnchor.MiddleCenter);
-            primary = Style(serif, 23, Ivory, TextAnchor.MiddleCenter);
+            button = Style(serif, 22, Ink, TextAnchor.MiddleCenter);
+            button.fontStyle = FontStyle.Bold;
+            primary = Style(serif, 24, Ivory, TextAnchor.MiddleCenter);
+            primary.fontStyle = FontStyle.Bold;
             dialogueText = Style(serif, 30, Ink, TextAnchor.MiddleLeft, true);
             dialogueName = Style(serif, 34, Ivory, TextAnchor.MiddleCenter, true);
             dialogueName.fontStyle = FontStyle.Bold;
