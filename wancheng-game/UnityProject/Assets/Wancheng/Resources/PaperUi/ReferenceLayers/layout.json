@@ -1,0 +1,684 @@
+{
+  "pieces": [
+    {
+      "id": "home/paper-wash",
+      "texture": "PaperUi/ReferenceLayers/home-paper-wash",
+      "x": 1460,
+      "y": 0,
+      "width": 1100,
+      "height": 1216
+    },
+    {
+      "id": "home/footer",
+      "texture": "PaperUi/ReferenceLayers/home-footer",
+      "x": 0,
+      "y": 1340,
+      "width": 2560,
+      "height": 100
+    },
+    {
+      "id": "home/eyebrow",
+      "texture": "PaperUi/ReferenceLayers/home-eyebrow",
+      "x": 1918,
+      "y": 272,
+      "width": 354,
+      "height": 74
+    },
+    {
+      "id": "home/title",
+      "texture": "PaperUi/ReferenceLayers/home-title",
+      "x": 1716,
+      "y": 388,
+      "width": 764,
+      "height": 218
+    },
+    {
+      "id": "home/name",
+      "texture": "PaperUi/ReferenceLayers/home-name",
+      "x": 2028,
+      "y": 628,
+      "width": 142,
+      "height": 78
+    },
+    {
+      "id": "home/eyebrow-rule-left",
+      "texture": "PaperUi/ReferenceLayers/home-eyebrow-rule-left",
+      "x": 1718,
+      "y": 300,
+      "width": 186,
+      "height": 20
+    },
+    {
+      "id": "home/eyebrow-rule-right",
+      "texture": "PaperUi/ReferenceLayers/home-eyebrow-rule-right",
+      "x": 2280,
+      "y": 298,
+      "width": 194,
+      "height": 22
+    },
+    {
+      "id": "home/name-rule-left",
+      "texture": "PaperUi/ReferenceLayers/home-name-rule-left",
+      "x": 1720,
+      "y": 658,
+      "width": 286,
+      "height": 16
+    },
+    {
+      "id": "home/name-rule-right",
+      "texture": "PaperUi/ReferenceLayers/home-name-rule-right",
+      "x": 2182,
+      "y": 658,
+      "width": 294,
+      "height": 16
+    },
+    {
+      "id": "home/start",
+      "texture": "PaperUi/ReferenceLayers/home-start",
+      "x": 1806,
+      "y": 838,
+      "width": 584,
+      "height": 164
+    },
+    {
+      "id": "home/start-label",
+      "texture": "PaperUi/ReferenceLayers/home-start-label",
+      "x": 1934,
+      "y": 870,
+      "width": 336,
+      "height": 92
+    },
+    {
+      "id": "home/start-left",
+      "texture": "PaperUi/ReferenceLayers/home-start-left",
+      "x": 1762,
+      "y": 884,
+      "width": 52,
+      "height": 66
+    },
+    {
+      "id": "home/start-right",
+      "texture": "PaperUi/ReferenceLayers/home-start-right",
+      "x": 2380,
+      "y": 884,
+      "width": 56,
+      "height": 66
+    },
+    {
+      "id": "home/footer-move",
+      "texture": "PaperUi/ReferenceLayers/home-footer-move",
+      "x": 746,
+      "y": 1362,
+      "width": 248,
+      "height": 56
+    },
+    {
+      "id": "home/footer-look",
+      "texture": "PaperUi/ReferenceLayers/home-footer-look",
+      "x": 1096,
+      "y": 1362,
+      "width": 204,
+      "height": 58
+    },
+    {
+      "id": "home/footer-answer",
+      "texture": "PaperUi/ReferenceLayers/home-footer-answer",
+      "x": 1384,
+      "y": 1362,
+      "width": 150,
+      "height": 56
+    },
+    {
+      "id": "home/footer-orders",
+      "texture": "PaperUi/ReferenceLayers/home-footer-orders",
+      "x": 1614,
+      "y": 1362,
+      "width": 206,
+      "height": 56
+    },
+    {
+      "id": "home/footer-divider-1",
+      "texture": "PaperUi/ReferenceLayers/home-footer-divider-1",
+      "x": 1038,
+      "y": 1364,
+      "width": 20,
+      "height": 56
+    },
+    {
+      "id": "home/footer-divider-2",
+      "texture": "PaperUi/ReferenceLayers/home-footer-divider-2",
+      "x": 1332,
+      "y": 1364,
+      "width": 20,
+      "height": 56
+    },
+    {
+      "id": "home/footer-divider-3",
+      "texture": "PaperUi/ReferenceLayers/home-footer-divider-3",
+      "x": 1562,
+      "y": 1364,
+      "width": 22,
+      "height": 58
+    },
+    {
+      "id": "field/chapter-strip",
+      "texture": "PaperUi/paper-brush",
+      "x": 0,
+      "y": 44,
+      "width": 638,
+      "height": 76
+    },
+    {
+      "id": "field/chapter-title",
+      "texture": "PaperUi/ReferenceLayers/field-chapter-title",
+      "x": 48,
+      "y": 48,
+      "width": 486,
+      "height": 60
+    },
+    {
+      "id": "field/objective-strip",
+      "texture": "PaperUi/ink-brush",
+      "x": 0,
+      "y": 120,
+      "width": 556,
+      "height": 70
+    },
+    {
+      "id": "field/objective-mark",
+      "texture": "PaperUi/field-objective-mark",
+      "x": 50,
+      "y": 132,
+      "width": 42,
+      "height": 42
+    },
+    {
+      "id": "field/objective-label",
+      "texture": "PaperUi/ReferenceLayers/field-objective-label",
+      "x": 98,
+      "y": 126,
+      "width": 166,
+      "height": 50
+    },
+    {
+      "id": "field/target-mark",
+      "texture": "PaperUi/field-target-mark",
+      "x": 1502,
+      "y": 422,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "id": "field/target-name",
+      "texture": "PaperUi/ReferenceLayers/field-target-name",
+      "x": 1480,
+      "y": 448,
+      "width": 62,
+      "height": 44
+    },
+    {
+      "id": "field/interaction-strip",
+      "texture": "PaperUi/field-interaction-strip",
+      "x": 1464,
+      "y": 494,
+      "width": 204,
+      "height": 54
+    },
+    {
+      "id": "field/interaction-key",
+      "texture": "PaperUi/ReferenceLayers/field-interaction-key",
+      "x": 1500,
+      "y": 504,
+      "width": 34,
+      "height": 40
+    },
+    {
+      "id": "field/interaction-label",
+      "texture": "PaperUi/ReferenceLayers/field-interaction-label",
+      "x": 1550,
+      "y": 506,
+      "width": 68,
+      "height": 34
+    },
+    {
+      "id": "field/controls-strip",
+      "texture": "PaperUi/field-controls-strip",
+      "x": 398,
+      "y": 1336,
+      "width": 1812,
+      "height": 92
+    },
+    {
+      "id": "field/key-w",
+      "texture": "PaperUi/ReferenceLayers/field-key-w",
+      "x": 434,
+      "y": 1350,
+      "width": 52,
+      "height": 60
+    },
+    {
+      "id": "field/key-a",
+      "texture": "PaperUi/ReferenceLayers/field-key-a",
+      "x": 490,
+      "y": 1350,
+      "width": 54,
+      "height": 60
+    },
+    {
+      "id": "field/key-s",
+      "texture": "PaperUi/ReferenceLayers/field-key-s",
+      "x": 546,
+      "y": 1350,
+      "width": 54,
+      "height": 60
+    },
+    {
+      "id": "field/key-d",
+      "texture": "PaperUi/ReferenceLayers/field-key-d",
+      "x": 602,
+      "y": 1350,
+      "width": 58,
+      "height": 60
+    },
+    {
+      "id": "field/label-move",
+      "texture": "PaperUi/ReferenceLayers/field-label-move",
+      "x": 672,
+      "y": 1352,
+      "width": 90,
+      "height": 56
+    },
+    {
+      "id": "field/key-shift",
+      "texture": "PaperUi/ReferenceLayers/field-key-shift",
+      "x": 988,
+      "y": 1350,
+      "width": 98,
+      "height": 58
+    },
+    {
+      "id": "field/label-run",
+      "texture": "PaperUi/ReferenceLayers/field-label-run",
+      "x": 1098,
+      "y": 1350,
+      "width": 100,
+      "height": 58
+    },
+    {
+      "id": "field/key-tab",
+      "texture": "PaperUi/ReferenceLayers/field-key-tab",
+      "x": 1490,
+      "y": 1350,
+      "width": 80,
+      "height": 58
+    },
+    {
+      "id": "field/label-orders",
+      "texture": "PaperUi/ReferenceLayers/field-label-orders",
+      "x": 1586,
+      "y": 1350,
+      "width": 92,
+      "height": 58
+    },
+    {
+      "id": "field/key-esc",
+      "texture": "PaperUi/ReferenceLayers/field-key-esc",
+      "x": 1970,
+      "y": 1350,
+      "width": 80,
+      "height": 60
+    },
+    {
+      "id": "field/label-pause",
+      "texture": "PaperUi/ReferenceLayers/field-label-pause",
+      "x": 2062,
+      "y": 1352,
+      "width": 90,
+      "height": 56
+    },
+    {
+      "id": "field/controls-divider-1",
+      "texture": "PaperUi/ReferenceLayers/field-controls-divider-1",
+      "x": 826,
+      "y": 1354,
+      "width": 22,
+      "height": 56
+    },
+    {
+      "id": "field/controls-divider-2",
+      "texture": "PaperUi/field-controls-divider",
+      "x": 1324,
+      "y": 1354,
+      "width": 24,
+      "height": 56
+    },
+    {
+      "id": "field/controls-divider-3",
+      "texture": "PaperUi/ReferenceLayers/field-controls-divider-3",
+      "x": 1808,
+      "y": 1354,
+      "width": 22,
+      "height": 56
+    },
+    {
+      "id": "orders/chapter-strip",
+      "texture": "PaperUi/ReferenceLayers/orders-chapter-strip",
+      "x": 0,
+      "y": 28,
+      "width": 764,
+      "height": 114
+    },
+    {
+      "id": "orders/chapter-title",
+      "texture": "PaperUi/ReferenceLayers/orders-chapter-title",
+      "x": 54,
+      "y": 46,
+      "width": 592,
+      "height": 74
+    },
+    {
+      "id": "orders/orders-panel",
+      "texture": "PaperUi/parchment",
+      "x": 1860,
+      "y": 40,
+      "width": 688,
+      "height": 1358
+    },
+    {
+      "id": "orders/orders-title",
+      "texture": "PaperUi/ReferenceLayers/orders-orders-title",
+      "x": 2112,
+      "y": 80,
+      "width": 188,
+      "height": 72
+    },
+    {
+      "id": "orders/title-rule",
+      "texture": "PaperUi/orders-title-rule",
+      "x": 1906,
+      "y": 188,
+      "width": 598,
+      "height": 18
+    },
+    {
+      "id": "orders/current-label",
+      "texture": "PaperUi/ReferenceLayers/orders-current-label",
+      "x": 1910,
+      "y": 232,
+      "width": 240,
+      "height": 66
+    },
+    {
+      "id": "orders/objective-plate",
+      "texture": "PaperUi/orders-objective-plate",
+      "x": 1908,
+      "y": 310,
+      "width": 594,
+      "height": 120
+    },
+    {
+      "id": "orders/objective-text",
+      "texture": "PaperUi/ReferenceLayers/orders-objective-text",
+      "x": 1970,
+      "y": 326,
+      "width": 478,
+      "height": 86
+    },
+    {
+      "id": "orders/squad-banner",
+      "texture": "PaperUi/flag-sketch",
+      "x": 2014,
+      "y": 460,
+      "width": 404,
+      "height": 436
+    },
+    {
+      "id": "orders/orders-copy",
+      "texture": "PaperUi/ReferenceLayers/orders-orders-copy",
+      "x": 1908,
+      "y": 972,
+      "width": 582,
+      "height": 132
+    },
+    {
+      "id": "orders/return-frame",
+      "texture": "PaperUi/orders-return-frame",
+      "x": 1920,
+      "y": 1230,
+      "width": 570,
+      "height": 126
+    },
+    {
+      "id": "orders/return-label",
+      "texture": "PaperUi/ReferenceLayers/orders-return-label",
+      "x": 2138,
+      "y": 1258,
+      "width": 138,
+      "height": 72
+    },
+    {
+      "id": "pause/pause-panel",
+      "texture": "PaperUi/pause-paper",
+      "x": 900,
+      "y": 426,
+      "width": 758,
+      "height": 562
+    },
+    {
+      "id": "pause/pause-title",
+      "texture": "PaperUi/ReferenceLayers/pause-pause-title",
+      "x": 1138,
+      "y": 468,
+      "width": 284,
+      "height": 112
+    },
+    {
+      "id": "pause/title-rule",
+      "texture": "PaperUi/pause-title-rule",
+      "x": 1006,
+      "y": 582,
+      "width": 540,
+      "height": 16
+    },
+    {
+      "id": "pause/continue-plate",
+      "texture": "PaperUi/pause-primary",
+      "x": 964,
+      "y": 624,
+      "width": 632,
+      "height": 104
+    },
+    {
+      "id": "pause/continue-label",
+      "texture": "PaperUi/ReferenceLayers/pause-continue-label",
+      "x": 1142,
+      "y": 636,
+      "width": 284,
+      "height": 82
+    },
+    {
+      "id": "pause/settings-label",
+      "texture": "PaperUi/ReferenceLayers/pause-settings-label",
+      "x": 1202,
+      "y": 744,
+      "width": 152,
+      "height": 78
+    },
+    {
+      "id": "pause/replay-label",
+      "texture": "PaperUi/ReferenceLayers/pause-replay-label",
+      "x": 1136,
+      "y": 856,
+      "width": 284,
+      "height": 80
+    },
+    {
+      "id": "finish/complete-panel",
+      "texture": "PaperUi/complete-paper",
+      "x": 1662,
+      "y": 302,
+      "width": 826,
+      "height": 780
+    },
+    {
+      "id": "finish/chapter-title",
+      "texture": "PaperUi/ReferenceLayers/finish-chapter-title",
+      "x": 1906,
+      "y": 358,
+      "width": 346,
+      "height": 72
+    },
+    {
+      "id": "finish/title-rule",
+      "texture": "PaperUi/complete-title-rule",
+      "x": 1750,
+      "y": 432,
+      "width": 654,
+      "height": 18
+    },
+    {
+      "id": "finish/complete-title",
+      "texture": "PaperUi/ReferenceLayers/finish-complete-title",
+      "x": 1828,
+      "y": 498,
+      "width": 504,
+      "height": 178
+    },
+    {
+      "id": "finish/open-orders-plate",
+      "texture": "PaperUi/complete-primary",
+      "x": 1774,
+      "y": 738,
+      "width": 602,
+      "height": 136
+    },
+    {
+      "id": "finish/open-orders-label",
+      "texture": "PaperUi/ReferenceLayers/finish-open-orders-label",
+      "x": 1942,
+      "y": 766,
+      "width": 262,
+      "height": 72
+    },
+    {
+      "id": "finish/replay-frame",
+      "texture": "PaperUi/complete-secondary",
+      "x": 1772,
+      "y": 890,
+      "width": 604,
+      "height": 132
+    },
+    {
+      "id": "finish/replay-label",
+      "texture": "PaperUi/ReferenceLayers/finish-replay-label",
+      "x": 1948,
+      "y": 922,
+      "width": 250,
+      "height": 66
+    },
+    {
+      "id": "closed/orders-panel",
+      "texture": "PaperUi/completed-orders-paper",
+      "x": 1772,
+      "y": 40,
+      "width": 760,
+      "height": 1358
+    },
+    {
+      "id": "closed/orders-title",
+      "texture": "PaperUi/ReferenceLayers/closed-orders-title",
+      "x": 2030,
+      "y": 96,
+      "width": 242,
+      "height": 126
+    },
+    {
+      "id": "closed/title-rule-left",
+      "texture": "PaperUi/completed-title-rule",
+      "x": 1828,
+      "y": 154,
+      "width": 192,
+      "height": 20
+    },
+    {
+      "id": "closed/title-rule-right",
+      "texture": "PaperUi/ReferenceLayers/closed-title-rule-right",
+      "x": 2278,
+      "y": 154,
+      "width": 198,
+      "height": 20
+    },
+    {
+      "id": "closed/completed-stamp",
+      "texture": "PaperUi/completed-stamp",
+      "x": 2012,
+      "y": 230,
+      "width": 280,
+      "height": 146
+    },
+    {
+      "id": "closed/rule-stamp",
+      "texture": "PaperUi/completed-rule",
+      "x": 1828,
+      "y": 384,
+      "width": 648,
+      "height": 20
+    },
+    {
+      "id": "closed/topic",
+      "texture": "PaperUi/ReferenceLayers/closed-topic",
+      "x": 1956,
+      "y": 422,
+      "width": 400,
+      "height": 116
+    },
+    {
+      "id": "closed/quotation",
+      "texture": "PaperUi/ReferenceLayers/closed-quotation",
+      "x": 1850,
+      "y": 574,
+      "width": 558,
+      "height": 142
+    },
+    {
+      "id": "closed/attribution",
+      "texture": "PaperUi/ReferenceLayers/closed-attribution",
+      "x": 2236,
+      "y": 734,
+      "width": 236,
+      "height": 62
+    },
+    {
+      "id": "closed/rule-intro",
+      "texture": "PaperUi/ReferenceLayers/closed-rule-intro",
+      "x": 1828,
+      "y": 822,
+      "width": 648,
+      "height": 22
+    },
+    {
+      "id": "closed/description",
+      "texture": "PaperUi/ReferenceLayers/closed-description",
+      "x": 1834,
+      "y": 870,
+      "width": 638,
+      "height": 182
+    },
+    {
+      "id": "closed/rule-footer",
+      "texture": "PaperUi/ReferenceLayers/closed-rule-footer",
+      "x": 1828,
+      "y": 1204,
+      "width": 648,
+      "height": 20
+    },
+    {
+      "id": "closed/return-label",
+      "texture": "PaperUi/ReferenceLayers/closed-return-label",
+      "x": 2068,
+      "y": 1250,
+      "width": 164,
+      "height": 84
+    }
+  ]
+}
