@@ -423,26 +423,26 @@ namespace Wancheng
             bool showAnswer = AnswerAnchor != null;
             float totalWidth = Mathf.Min(viewport.width * .945f, 1210f);
             float speakerWidth = hasName ? totalWidth * .092f : 0f;
-            float answerWidth = showAnswer ? totalWidth * .12f : 0f;
+            float answerWidth = showAnswer ? totalWidth * .088f : 0f;
             float answerGap = showAnswer ? 6f : 0f;
             float lineWidth = totalWidth - speakerWidth - answerWidth - answerGap;
             var line = new GUIContent(Subtitle);
-            float height = Mathf.Max(128f, dialogueInk.CalcHeight(line, lineWidth - 54f) + 22f);
+            float height = Mathf.Max(68f, dialogueInk.CalcHeight(line, lineWidth - 54f) + 18f);
             float x = (viewport.width - totalWidth) * .5f;
-            float y = viewport.height - 74f - height;
+            float y = viewport.height - 76f - height;
 
             if (hasName)
             {
                 var namePlate = new Rect(x, y, speakerWidth, height);
                 Paint(namePlate, Color.white, dialogueSpeaker);
-                GUI.Label(namePlate, name, dialogueName);
+                GUI.Label(new Rect(namePlate.x, namePlate.y - 4f, namePlate.width, namePlate.height), name, dialogueName);
             }
 
             var linePlate = new Rect(x + speakerWidth, y, lineWidth, height);
             Paint(linePlate, Color.white, dialogueBody);
             if (dialogueRule != null)
-                Paint(new Rect(hasName ? linePlate.x - 5f : linePlate.x + 10f, y + (height - 82f) * .5f, 10f, 82f), Color.white, dialogueRule);
-            GUI.Label(new Rect(linePlate.x + 31f, y, lineWidth - 43f, height), line, dialogueInk);
+                Paint(new Rect(hasName ? linePlate.x - 4f : linePlate.x + 8f, y + (height - 40f) * .5f, 6f, 40f), Color.white, dialogueRule);
+            GUI.Label(new Rect(linePlate.x + 31f, y - 4f, lineWidth - 43f, height), line, dialogueInk);
 
             if (showAnswer)
             {
@@ -450,8 +450,8 @@ namespace Wancheng
                 var answer = new Rect(linePlate.xMax + answerGap, y + (height - answerHeight) * .5f, answerWidth, answerHeight);
                 Paint(answer, dialogueAnswerPlate != null ? Color.white : Paper, dialogueAnswerPlate);
                 if (dialogueAnswerKey != null)
-                    Paint(new Rect(answer.x + 26f, answer.y + (answer.height - 31f) * .5f, 26f, 31f), Color.white, dialogueAnswerKey);
-                GUI.Label(new Rect(answer.x + 62f, answer.y, answer.width - 70f, answer.height), "应答", dialogueAnswer);
+                    Paint(new Rect(answer.x + 16f, answer.y + (answer.height - 26f) * .5f, 22f, 26f), Color.white, dialogueAnswerKey);
+                GUI.Label(new Rect(answer.x + 44f, answer.y - 3f, answer.width - 50f, answer.height), "应答", dialogueAnswer);
             }
         }
 
@@ -757,7 +757,7 @@ namespace Wancheng
             subtitleShadow = Label(sans, 23, Opacity(Color.black, 0.92f), TextAnchor.MiddleCenter, true);
             dialogueInk = Label(serif, 30, Ink, TextAnchor.MiddleLeft, true);
             dialogueName = Label(serif, 34, Ivory, TextAnchor.MiddleCenter, true);
-            dialogueAnswer = Label(serif, 28, Ink, TextAnchor.MiddleCenter, true);
+            dialogueAnswer = Label(serif, 26, Ink, TextAnchor.MiddleCenter, true);
 
             gameTitle.fontStyle = FontStyle.Bold;
             pageTitle.fontStyle = FontStyle.Bold;
