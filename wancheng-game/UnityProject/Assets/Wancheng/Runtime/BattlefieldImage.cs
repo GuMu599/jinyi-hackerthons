@@ -64,11 +64,14 @@ namespace Wancheng
             else
                 Graphics.Blit(source, destination, grade);
 
-            CaptureFrostedFrame(destination);
+            CaptureFrostedFrame(destination != null ? destination : source);
         }
 
         private void CaptureFrostedFrame(RenderTexture source)
         {
+            if (source == null)
+                return;
+
             int width = Mathf.Max(1, source.width / FrostedDownsample);
             int height = Mathf.Max(1, source.height / FrostedDownsample);
             if (frostedFrame == null || frostedFrame.width != width || frostedFrame.height != height)
