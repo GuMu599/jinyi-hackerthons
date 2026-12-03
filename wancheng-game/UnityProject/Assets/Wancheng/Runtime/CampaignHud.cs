@@ -203,8 +203,12 @@ namespace Wancheng
                     float answerHeight = height * .64f;
                     var answer = new Rect(dialogue.xMax + answerGap, y + (height - answerHeight) * .5f, answerWidth, answerHeight);
                     Draw(answer, dialogueAnswerPlate != null ? Color.white : Paper, dialogueAnswerPlate);
-                    DrawKeyCap(new Rect(answer.x + 16f, answer.y + (answer.height - 26f) * .5f, 22f, 26f), "E");
-                    GUI.Label(new Rect(answer.x + 44f, answer.y - 3f, answer.width - 50f, answer.height), "应答", dialogueAnswer);
+                    var answerLabel = new GUIContent("应答");
+                    float answerLabelWidth = dialogueAnswer.CalcSize(answerLabel).x;
+                    const float keyWidth = 22f, keyHeight = 26f, keyGap = 10f;
+                    float groupLeft = answer.x + Mathf.Max(6f, (answer.width - keyWidth - keyGap - answerLabelWidth) * .5f);
+                    DrawKeyCap(new Rect(groupLeft, answer.y + (answer.height - keyHeight) * .5f, keyWidth, keyHeight), "E");
+                    GUI.Label(new Rect(groupLeft + keyWidth + keyGap, answer.y - 3f, answerLabelWidth, answer.height), "应答", dialogueAnswer);
                 }
             }
 
