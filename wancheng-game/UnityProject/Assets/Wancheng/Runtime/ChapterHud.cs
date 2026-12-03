@@ -61,6 +61,7 @@ namespace Wancheng
         private Texture2D dialogueRule;
         private Texture2D dialogueAnswerPlate;
         private Texture2D dialogueAnswerKey;
+        private Texture2D keyCapTexture;
         private Texture2D orderPlate;
         private Texture2D orderTitleRule;
         private Texture2D orderReturnFrame;
@@ -98,6 +99,7 @@ namespace Wancheng
         private GUIStyle orderFootnote;
         private GUIStyle contextVerb;
         private GUIStyle keyLabel;
+        private GUIStyle keyCapStyle, keyCapLabel, keyCapLabelSmall;
         private GUIStyle controlLabel;
         private GUIStyle subtitleLabel;
         private GUIStyle subtitleShadow;
@@ -504,6 +506,12 @@ namespace Wancheng
 
         private void DrawKey(Rect rect, string label)
         {
+            if (keyCapTexture != null)
+            {
+                Paint(rect, Color.white, keyCapTexture);
+                GUI.Label(new Rect(rect.x, rect.y - 1f, rect.width, rect.height), label, label.Length > 1 ? keyCapLabelSmall : keyCapLabel);
+                return;
+            }
             Paint(new Rect(rect.x - 1, rect.y - 1, rect.width + 2, rect.height + 2), Opacity(Ink, 0.65f));
             Paint(rect, Paper);
             DrawOutline(new Rect(rect.x + 1, rect.y + 1, rect.width - 2, rect.height - 2), Opacity(Ivory, 0.68f));
@@ -754,6 +762,10 @@ namespace Wancheng
             orderFootnote = Label(sans, 15, MutedInk);
             contextVerb = Label(serif, 19, Ivory, TextAnchor.MiddleCenter);
             keyLabel = Label(serif, 17, Ink, TextAnchor.MiddleCenter);
+            keyCapLabel = Label(serif, 16, Ivory, TextAnchor.MiddleCenter);
+            keyCapLabel.fontStyle = FontStyle.Bold;
+            keyCapLabelSmall = Label(serif, 13, Ivory, TextAnchor.MiddleCenter);
+            keyCapLabelSmall.fontStyle = FontStyle.Bold;
             controlLabel = Label(serif, 18, Ivory);
             subtitleLabel = Label(sans, 23, Ivory, TextAnchor.MiddleCenter, true);
             subtitleShadow = Label(sans, 23, Opacity(Color.black, 0.92f), TextAnchor.MiddleCenter, true);
@@ -790,6 +802,16 @@ namespace Wancheng
             dialogueRule = PaperTexture("dialogue-rule");
             dialogueAnswerPlate = PaperTexture("answer-plate");
             dialogueAnswerKey = PaperTexture("answer-key");
+            keyCapTexture = PaperTexture("key-cap");
+            keyCapStyle = new GUIStyle(GUIStyle.none)
+            {
+                border = new RectOffset(10, 10, 10, 10),
+                padding = new RectOffset(0, 0, 0, 0),
+                stretchWidth = true,
+                stretchHeight = true
+            };
+            if (keyCapTexture != null)
+                keyCapStyle.normal.background = keyCapTexture;
             orderPlate = PaperTexture("orders-objective-plate");
             orderTitleRule = PaperTexture("orders-title-rule");
             orderReturnFrame = PaperTexture("orders-return-frame");

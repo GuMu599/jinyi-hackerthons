@@ -20,6 +20,10 @@ namespace Wancheng
             new Rect(745f, 675f, 40f, 29f), new Rect(793f, 675f, 46f, 29f), new Rect(904f, 677f, 11f, 28f),
             new Rect(985f, 675f, 40f, 30f), new Rect(1031f, 676f, 45f, 28f)
         };
+        private static readonly string[] FieldControlKeys =
+        {
+            "W", "A", "S", "D", null, null, "Shift", null, null, "Tab", null, null, "Esc", null
+        };
         private CampaignChapter game;
         private bool readingCompleted;
         private int selectedOrder = -1, chroniclePage;
@@ -33,6 +37,7 @@ namespace Wancheng
         private Texture2D dialoguePaper, dialogueSpeakerPlate, dialogueRule, dialogueAnswerPlate, dialogueAnswerKey;
         private Texture2D[] fieldControlPieces;
         private Texture2D interactionKey;
+        private Texture2D keyCapTexture;
         private Texture2D ordersObjective, ordersRule, ordersReturn;
         private Texture2D pausePaper, pausePrimary, pauseRule;
         private Texture2D completePaper, completePrimary, completeSecondary, completeRule;
@@ -42,6 +47,7 @@ namespace Wancheng
         private GUIStyle title, body, small, objective, action, center, button, primary;
         private GUIStyle dialogueText, dialogueName, dialogueNameSmall, dialogueAnswer, badge;
         private GUIStyle settingsFeedback;
+        private GUIStyle keyCapStyle, keyCapLabel, keyCapLabelSmall;
         private Font serif, sans;
         internal bool SettingsOpen => settingsOpen;
 
@@ -61,6 +67,7 @@ namespace Wancheng
             dialogueAnswerPlate = Resources.Load<Texture2D>("PaperUi/answer-plate");
             dialogueAnswerKey = Resources.Load<Texture2D>("PaperUi/answer-key");
             interactionKey = Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-interaction-key");
+            keyCapTexture = Resources.Load<Texture2D>("PaperUi/key-cap");
             fieldControlPieces = new[]
             {
                 Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-key-w"),
@@ -197,8 +204,7 @@ namespace Wancheng
                     float answerHeight = height * .64f;
                     var answer = new Rect(dialogue.xMax + answerGap, y + (height - answerHeight) * .5f, answerWidth, answerHeight);
                     Draw(answer, dialogueAnswerPlate != null ? Color.white : Paper, dialogueAnswerPlate);
-                    if (dialogueAnswerKey != null)
-                        Draw(new Rect(answer.x + 16f, answer.y + (answer.height - 26f) * .5f, 22f, 26f), Color.white, dialogueAnswerKey);
+                    DrawKeyCap(new Rect(answer.x + 16f, answer.y + (answer.height - 26f) * .5f, 22f, 26f), "E");
                     GUI.Label(new Rect(answer.x + 44f, answer.y - 3f, answer.width - 50f, answer.height), "应答", dialogueAnswer);
                 }
             }
@@ -248,8 +254,20 @@ namespace Wancheng
             Color tint = WithOpacity(Color.white, opacity);
             Draw(new Rect(anchor.x + 199f, anchor.y + 668f, 906f, 46f), tint, fieldControls);
             for (int index = 0; index < fieldControlPieces.Length; index++)
-                Draw(new Rect(anchor.x + FieldControlRects[index].x, anchor.y + FieldControlRects[index].y,
-                    FieldControlRects[index].width, FieldControlRects[index].height), tint, fieldControlPieces[index]);
+            {
+                var piece = new Rect(anchor.x + FieldControlRects[index].x, anchor.y + FieldControlRects[index].y,
+                    FieldControlRects[index].width, FieldControlRects[index].height);
+                string key = FieldControlKeys[index];
+                if (key == null)
+                {
+                    Draw(piece, tint, fieldControlPieces[index]);
+                    continue;
+                }
+                Color saved = GUI.color;
+                GUI.color = tint;
+                DrawKeyCap(piece, key);
+                GUI.color = saved;
+            }
         }
 
         private void DrawBalance(Rect viewport)
@@ -653,6 +671,30 @@ namespace Wancheng
             GUI.color = saved;
         }
 
+        private static GUIStyle SlicedCap(Texture2D texture, int border)
+        {
+            if (texture == null)
+                return null;
+            var style = new GUIStyle(GUIStyle.none)
+            {
+                border = new RectOffset(border, border, border, border),
+                padding = new RectOffset(0, 0, 0, 0),
+                stretchWidth = true,
+                stretchHeight = true
+            };
+            style.normal.background = texture;
+            return style;
+        }
+
+        private void DrawKeyCap(Rect bounds, string label)
+        {
+            if (keyCapTexture != null)
+                Draw(bounds, Color.white, keyCapTexture);
+            else
+                Draw(bounds, Shade);
+            GUI.Label(new Rect(bounds.x, bounds.y - 1f, bounds.width, bounds.height), label, label.Length > 1 ? keyCapLabelSmall : keyCapLabel);
+        }
+
         private static Color WithOpacity(Color color, float opacity)
         {
             color.a *= opacity;
@@ -679,6 +721,11 @@ namespace Wancheng
             dialogueAnswer = Style(serif, 26, Ink, TextAnchor.MiddleCenter, true);
             badge = Style(sans, 12, new Color32(194, 101, 67, 255), TextAnchor.MiddleCenter);
             settingsFeedback = Style(sans, 16, Rust, TextAnchor.MiddleLeft);
+            keyCapLabel = Style(serif, 16, Ivory, TextAnchor.MiddleCenter);
+            keyCapLabel.fontStyle = FontStyle.Bold;
+            keyCapLabelSmall = Style(serif, 13, Ivory, TextAnchor.MiddleCenter);
+            keyCapLabelSmall.fontStyle = FontStyle.Bold;
+            keyCapStyle = SlicedCap(keyCapTexture, 10);
             settingsTrack = new GUIStyle { fixedHeight = 24 };
             settingsThumb = new GUIStyle { fixedWidth = 14, fixedHeight = 24 };
         }
