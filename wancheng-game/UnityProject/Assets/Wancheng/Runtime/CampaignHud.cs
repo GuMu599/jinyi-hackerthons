@@ -21,6 +21,7 @@ namespace Wancheng
             new Rect(985f, 675f, 40f, 30f), new Rect(1031f, 676f, 45f, 28f)
         };
         private CampaignChapter game;
+        private BattlefieldImage frostedBackground;
         private bool readingCompleted;
         private int selectedOrder = -1, chroniclePage;
         private bool settingsOpen, resolutionMenu;
@@ -47,6 +48,7 @@ namespace Wancheng
         internal void Initialize(CampaignChapter chapter)
         {
             game = chapter;
+            frostedBackground = chapter.ViewCamera != null ? chapter.ViewCamera.GetComponent<BattlefieldImage>() : null;
             paperTexture = Resources.Load<Texture2D>("PaperUi/parchment");
             paperBrush = Resources.Load<Texture2D>("PaperUi/paper-brush");
             brushTexture = Resources.Load<Texture2D>("PaperUi/ink-brush");
@@ -174,12 +176,16 @@ namespace Wancheng
                 if (hasSpeaker)
                 {
                     var speaker = new Rect(x, y, speakerWidth, height);
+                    if (frostedBackground != null)
+                        frostedBackground.DrawFrostedGlass(speaker, viewport);
                     Draw(speaker, Color.white, dialogueSpeakerPlate);
                     GUI.Label(speaker, game.CurrentSpeaker, dialogueName);
                 }
 
                 var dialogue = new Rect(x + speakerWidth + gap, y, lineWidth, height);
-                Draw(dialogue, Color.white, dialoguePaper);
+                if (frostedBackground != null)
+                    frostedBackground.DrawFrostedGlass(dialogue, viewport);
+                Draw(dialogue, dialoguePaper != null ? Color.white : Shade, dialoguePaper);
                 GUI.Label(new Rect(dialogue.x + 22f, y, lineWidth - 44f, height), line, dialogueText);
             }
 

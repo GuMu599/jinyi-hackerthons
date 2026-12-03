@@ -44,6 +44,7 @@ namespace Wancheng
         private static readonly string[] MovementKeys = { "W", "A", "S", "D" };
 
         private Camera sceneCamera;
+        private BattlefieldImage frostedBackground;
         private Font serif;
         private Font sans;
         private Texture2D parchment;
@@ -109,6 +110,7 @@ namespace Wancheng
         public void Initialize(Camera camera)
         {
             sceneCamera = camera;
+            frostedBackground = camera != null ? camera.GetComponent<BattlefieldImage>() : null;
         }
 
         internal void QaExpandOrder()
@@ -427,11 +429,15 @@ namespace Wancheng
             if (hasName)
             {
                 var namePlate = new Rect(x, y, 112, height);
+                if (frostedBackground != null)
+                    frostedBackground.DrawFrostedGlass(namePlate, viewport);
                 Paint(namePlate, Color.white, dialogueSpeaker);
                 GUI.Label(namePlate, name, dialogueName);
             }
 
             var linePlate = new Rect(x + previousWidth, y, lineWidth, height);
+            if (frostedBackground != null)
+                frostedBackground.DrawFrostedGlass(linePlate, viewport);
             Paint(linePlate, Color.white, dialogueBody);
             GUI.Label(new Rect(linePlate.x + 22, y, lineWidth - 44, height), line, dialogueInk);
         }
