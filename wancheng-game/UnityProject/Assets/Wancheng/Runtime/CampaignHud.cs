@@ -30,7 +30,7 @@ namespace Wancheng
         private float settingsAppliedUntil;
         private Texture2D paperTexture, paperBrush, brushTexture, focusDot;
         private Texture2D fieldControls, fieldInteraction, fieldObjectiveMark, fieldTargetMark;
-        private Texture2D dialoguePaper, dialogueSpeakerPlate, dialogueRule, dialogueAnswerKey;
+        private Texture2D dialoguePaper, dialogueSpeakerPlate, dialogueRule, dialogueAnswerPlate, dialogueAnswerKey;
         private Texture2D[] fieldControlPieces;
         private Texture2D interactionKey;
         private Texture2D ordersObjective, ordersRule, ordersReturn;
@@ -58,6 +58,7 @@ namespace Wancheng
             dialoguePaper = Resources.Load<Texture2D>("PaperUi/dialogue-plate");
             dialogueSpeakerPlate = Resources.Load<Texture2D>("PaperUi/speaker-plate");
             dialogueRule = Resources.Load<Texture2D>("PaperUi/dialogue-rule");
+            dialogueAnswerPlate = Resources.Load<Texture2D>("PaperUi/answer-plate");
             dialogueAnswerKey = Resources.Load<Texture2D>("PaperUi/answer-key");
             interactionKey = Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-interaction-key");
             fieldControlPieces = new[]
@@ -173,9 +174,9 @@ namespace Wancheng
                 float answerGap = showAnswer ? 6f : 0f;
                 float lineWidth = totalWidth - speakerWidth - answerWidth - answerGap;
                 var line = new GUIContent(game.CurrentSubtitle);
-                float height = Mathf.Max(72f, dialogueText.CalcHeight(line, lineWidth - 54f) + 22f);
+                float height = Mathf.Max(128f, dialogueText.CalcHeight(line, lineWidth - 54f) + 22f);
                 float x = (viewport.width - totalWidth) * .5f;
-                float y = viewport.height - 58f - height;
+                float y = viewport.height - 74f - height;
 
                 if (hasSpeaker)
                 {
@@ -187,17 +188,17 @@ namespace Wancheng
                 var dialogue = new Rect(x + speakerWidth, y, lineWidth, height);
                 Draw(dialogue, dialoguePaper != null ? Color.white : Shade, dialoguePaper);
                 if (dialogueRule != null)
-                    Draw(new Rect(hasSpeaker ? dialogue.x - 5f : dialogue.x + 10f, y + (height - 42f) * .5f, 10f, 42f), Color.white, dialogueRule);
+                    Draw(new Rect(hasSpeaker ? dialogue.x - 5f : dialogue.x + 10f, y + (height - 82f) * .5f, 10f, 82f), Color.white, dialogueRule);
                 GUI.Label(new Rect(dialogue.x + 31f, y, lineWidth - 43f, height), line, dialogueText);
 
                 if (showAnswer)
                 {
-                    float answerHeight = height * .56f;
+                    float answerHeight = height * .64f;
                     var answer = new Rect(dialogue.xMax + answerGap, y + (height - answerHeight) * .5f, answerWidth, answerHeight);
-                    Draw(answer, dialoguePaper != null ? Color.white : Paper, dialoguePaper);
+                    Draw(answer, dialogueAnswerPlate != null ? Color.white : Paper, dialogueAnswerPlate);
                     if (dialogueAnswerKey != null)
-                        Draw(new Rect(answer.x + 14f, answer.y + (answer.height - 25f) * .5f, 21f, 25f), Color.white, dialogueAnswerKey);
-                    GUI.Label(new Rect(answer.x + 43f, answer.y, answer.width - 50f, answer.height), "应答", dialogueAnswer);
+                        Draw(new Rect(answer.x + 26f, answer.y + (answer.height - 31f) * .5f, 26f, 31f), Color.white, dialogueAnswerKey);
+                    GUI.Label(new Rect(answer.x + 62f, answer.y, answer.width - 70f, answer.height), "应答", dialogueAnswer);
                 }
             }
 
@@ -669,9 +670,9 @@ namespace Wancheng
             center = Style(serif, 20, Ivory, TextAnchor.MiddleCenter);
             button = Style(serif, 21, Ink, TextAnchor.MiddleCenter);
             primary = Style(serif, 23, Ivory, TextAnchor.MiddleCenter);
-            dialogueText = Style(serif, 21, Ink, TextAnchor.MiddleLeft, true);
-            dialogueName = Style(serif, 21, Ivory, TextAnchor.MiddleCenter, true);
-            dialogueAnswer = Style(serif, 17, Ink, TextAnchor.MiddleCenter, true);
+            dialogueText = Style(serif, 30, Ink, TextAnchor.MiddleLeft, true);
+            dialogueName = Style(serif, 34, Ivory, TextAnchor.MiddleCenter, true);
+            dialogueAnswer = Style(serif, 28, Ink, TextAnchor.MiddleCenter, true);
             badge = Style(sans, 12, new Color32(194, 101, 67, 255), TextAnchor.MiddleCenter);
             settingsFeedback = Style(sans, 16, Rust, TextAnchor.MiddleLeft);
             settingsTrack = new GUIStyle { fixedHeight = 24 };
