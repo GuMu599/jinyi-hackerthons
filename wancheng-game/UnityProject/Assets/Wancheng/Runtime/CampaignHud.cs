@@ -21,7 +21,6 @@ namespace Wancheng
             new Rect(985f, 675f, 40f, 30f), new Rect(1031f, 676f, 45f, 28f)
         };
         private CampaignChapter game;
-        private BattlefieldImage frostedBackground;
         private bool readingCompleted;
         private int selectedOrder = -1, chroniclePage;
         private bool settingsOpen, resolutionMenu;
@@ -31,7 +30,7 @@ namespace Wancheng
         private float settingsAppliedUntil;
         private Texture2D paperTexture, paperBrush, brushTexture, focusDot;
         private Texture2D fieldControls, fieldInteraction, fieldObjectiveMark, fieldTargetMark;
-        private Texture2D dialoguePaper, dialogueSpeakerPlate;
+        private Texture2D dialoguePaper, dialogueSpeakerPlate, dialogueRule, dialogueAnswerPlate, dialogueAnswerKey;
         private Texture2D[] fieldControlPieces;
         private Texture2D interactionKey;
         private Texture2D ordersObjective, ordersRule, ordersReturn;
@@ -40,7 +39,8 @@ namespace Wancheng
         private Texture2D completedPaper, completedStamp, completedRule;
         private readonly Dictionary<string, Texture2D> settingsArt = new Dictionary<string, Texture2D>();
         private GUIStyle settingsTrack, settingsThumb;
-        private GUIStyle title, body, small, objective, action, center, button, primary, dialogueText, dialogueName, badge;
+        private GUIStyle title, body, small, objective, action, center, button, primary;
+        private GUIStyle dialogueText, dialogueName, dialogueAnswer, badge;
         private GUIStyle settingsFeedback;
         private Font serif, sans;
         internal bool SettingsOpen => settingsOpen;
@@ -48,7 +48,6 @@ namespace Wancheng
         internal void Initialize(CampaignChapter chapter)
         {
             game = chapter;
-            frostedBackground = chapter.ViewCamera != null ? chapter.ViewCamera.GetComponent<BattlefieldImage>() : null;
             paperTexture = Resources.Load<Texture2D>("PaperUi/parchment");
             paperBrush = Resources.Load<Texture2D>("PaperUi/paper-brush");
             brushTexture = Resources.Load<Texture2D>("PaperUi/ink-brush");
@@ -56,8 +55,11 @@ namespace Wancheng
             fieldInteraction = Resources.Load<Texture2D>("PaperUi/field-interaction-strip");
             fieldObjectiveMark = Resources.Load<Texture2D>("PaperUi/field-objective-mark");
             fieldTargetMark = Resources.Load<Texture2D>("PaperUi/field-target-mark");
-            dialoguePaper = Resources.Load<Texture2D>("PaperUi/glass-dialogue-blank");
-            dialogueSpeakerPlate = Resources.Load<Texture2D>("PaperUi/glass-speaker-blank");
+            dialoguePaper = Resources.Load<Texture2D>("PaperUi/dialogue-plate");
+            dialogueSpeakerPlate = Resources.Load<Texture2D>("PaperUi/speaker-plate");
+            dialogueRule = Resources.Load<Texture2D>("PaperUi/dialogue-rule");
+            dialogueAnswerPlate = Resources.Load<Texture2D>("PaperUi/answer-plate");
+            dialogueAnswerKey = Resources.Load<Texture2D>("PaperUi/answer-key");
             interactionKey = Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-interaction-key");
             fieldControlPieces = new[]
             {
@@ -164,32 +166,42 @@ namespace Wancheng
             if (!string.IsNullOrEmpty(game.CurrentSubtitle))
             {
                 bool hasSpeaker = !string.IsNullOrWhiteSpace(game.CurrentSpeaker);
-                float speakerWidth = hasSpeaker ? 112f : 0f;
-                float gap = hasSpeaker ? 10f : 0f;
-                float lineWidth = Mathf.Min(700f, viewport.width - speakerWidth - gap - 48f);
+                bool showAnswer = game.CurrentHint.IndexOf("E", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    game.CurrentHint.Contains("应答");
+                float totalWidth = Mathf.Min(viewport.width * .945f, 1210f);
+                float speakerWidth = hasSpeaker ? totalWidth * .092f : 0f;
+                float answerWidth = showAnswer ? totalWidth * .12f : 0f;
+                float answerGap = showAnswer ? 6f : 0f;
+                float lineWidth = totalWidth - speakerWidth - answerWidth - answerGap;
                 var line = new GUIContent(game.CurrentSubtitle);
-                float height = Mathf.Max(56f, dialogueText.CalcHeight(line, lineWidth - 44f) + 16f);
-                float totalWidth = speakerWidth + gap + lineWidth;
+                float height = Mathf.Max(58f, dialogueText.CalcHeight(line, lineWidth - 54f) + 16f);
                 float x = (viewport.width - totalWidth) * .5f;
                 float y = viewport.height - 74f - height;
 
                 if (hasSpeaker)
                 {
                     var speaker = new Rect(x, y, speakerWidth, height);
-                    if (frostedBackground != null)
-                        frostedBackground.DrawFrostedGlass(speaker, viewport);
                     Draw(speaker, Color.white, dialogueSpeakerPlate);
                     GUI.Label(speaker, game.CurrentSpeaker, dialogueName);
                 }
 
-                var dialogue = new Rect(x + speakerWidth + gap, y, lineWidth, height);
-                if (frostedBackground != null)
-                    frostedBackground.DrawFrostedGlass(dialogue, viewport);
+                var dialogue = new Rect(x + speakerWidth, y, lineWidth, height);
                 Draw(dialogue, dialoguePaper != null ? Color.white : Shade, dialoguePaper);
-                GUI.Label(new Rect(dialogue.x + 22f, y, lineWidth - 44f, height), line, dialogueText);
+                if (dialogueRule != null)
+                    Draw(new Rect(dialogue.x + 10f, y + (height - 32f) * .5f, 10f, 32f), Color.white, dialogueRule);
+                GUI.Label(new Rect(dialogue.x + 31f, y, lineWidth - 43f, height), line, dialogueText);
+
+                if (showAnswer)
+                {
+                    var answer = new Rect(dialogue.xMax + answerGap, y + (height - 40f) * .5f, answerWidth, 40f);
+                    Draw(answer, dialogueAnswerPlate != null ? Color.white : Paper, dialogueAnswerPlate);
+                    if (dialogueAnswerKey != null)
+                        Draw(new Rect(answer.x + 19f, answer.y + 5f, 28f, 30f), Color.white, dialogueAnswerKey);
+                    GUI.Label(new Rect(answer.x + 51f, answer.y, answer.width - 58f, answer.height), "应答", dialogueAnswer);
+                }
             }
 
-            if (showFieldHud && !string.IsNullOrEmpty(game.CurrentHint))
+            if (showFieldHud && string.IsNullOrEmpty(game.CurrentSubtitle) && !string.IsNullOrEmpty(game.CurrentHint))
             {
                 float width = Mathf.Min(viewport.width - 100f, Mathf.Max(170f, center.CalcSize(new GUIContent(game.CurrentHint)).x + 36f));
                 var tip = new Rect(viewport.width * .5f - width * .5f, viewport.height - 105f, width, 37f);
@@ -657,8 +669,9 @@ namespace Wancheng
             center = Style(serif, 20, Ivory, TextAnchor.MiddleCenter);
             button = Style(serif, 21, Ink, TextAnchor.MiddleCenter);
             primary = Style(serif, 23, Ivory, TextAnchor.MiddleCenter);
-            dialogueText = Style(serif, 17, Ink, TextAnchor.MiddleLeft, true);
-            dialogueName = Style(serif, 17, Ivory, TextAnchor.MiddleCenter, true);
+            dialogueText = Style(serif, 21, Ink, TextAnchor.MiddleLeft, true);
+            dialogueName = Style(serif, 21, Ivory, TextAnchor.MiddleCenter, true);
+            dialogueAnswer = Style(serif, 17, Ink, TextAnchor.MiddleCenter, true);
             badge = Style(sans, 12, new Color32(194, 101, 67, 255), TextAnchor.MiddleCenter);
             settingsFeedback = Style(sans, 16, Rust, TextAnchor.MiddleLeft);
             settingsTrack = new GUIStyle { fixedHeight = 24 };

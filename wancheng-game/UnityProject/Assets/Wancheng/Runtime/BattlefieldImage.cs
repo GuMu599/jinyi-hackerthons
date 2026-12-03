@@ -6,7 +6,6 @@ namespace Wancheng
     internal sealed class BattlefieldImage : MonoBehaviour
     {
         private const string Preference = "Wancheng.BattlefieldQuality";
-        private const int FrostedDownsample = 4;
         private static readonly int Contact = Shader.PropertyToID("_ContactStrength");
         private static readonly int Blend = Shader.PropertyToID("_ContrastBlend");
         private static readonly int Eyelids = Shader.PropertyToID("_EyeOpening");
@@ -14,7 +13,6 @@ namespace Wancheng
         private static int storedQuality = -1;
         private Camera view;
         private Material grade;
-        private static RenderTexture frostedFrame;
 
         internal float EyeOpening { get; private set; } = 1f;
         internal float FocusBlur { get; private set; }
@@ -59,67 +57,10 @@ namespace Wancheng
 
         private void OnRenderImage(RenderTexture source, RenderTexture destination)
         {
-            CaptureFrostedFrame(source);
-
             if (grade == null)
                 Graphics.Blit(source, destination);
             else
                 Graphics.Blit(source, destination, grade);
-        }
-
-        private void CaptureFrostedFrame(RenderTexture source)
-        {
-            if (ReferenceEquals(source, null) || source == null)
-                return;
-
-            int width = Mathf.Max(1, source.width / FrostedDownsample);
-            int height = Mathf.Max(1, source.height / FrostedDownsample);
-            if (ReferenceEquals(frostedFrame, null) || frostedFrame == null ||
-                frostedFrame.width != width || frostedFrame.height != height)
-            {
-                ReleaseFrostedFrame();
-                frostedFrame = new RenderTexture(width, height, 0, RenderTextureFormat.Default)
-                {
-                    name = "战场磨砂对白背景",
-                    filterMode = FilterMode.Bilinear,
-                    wrapMode = TextureWrapMode.Clamp
-                };
-                frostedFrame.Create();
-            }
-
-            Graphics.Blit(source, frostedFrame);
-        }
-
-        internal void DrawFrostedGlass(Rect bounds, Rect viewport)
-        {
-            if (ReferenceEquals(frostedFrame, null) || frostedFrame == null || viewport.width <= 0f || viewport.height <= 0f)
-                return;
-
-            const float roundedCornerInset = 12f;
-            var interior = new Rect(
-                bounds.x + roundedCornerInset,
-                bounds.y + roundedCornerInset,
-                bounds.width - roundedCornerInset * 2f,
-                bounds.height - roundedCornerInset * 2f);
-            if (interior.width <= 0f || interior.height <= 0f)
-                return;
-
-            var textureCoordinates = new Rect(
-                interior.x / viewport.width,
-                1f - interior.yMax / viewport.height,
-                interior.width / viewport.width,
-                interior.height / viewport.height);
-            GUI.DrawTextureWithTexCoords(interior, frostedFrame, textureCoordinates, true);
-        }
-
-        private void ReleaseFrostedFrame()
-        {
-            if (ReferenceEquals(frostedFrame, null) || frostedFrame == null)
-                return;
-
-            frostedFrame.Release();
-            Destroy(frostedFrame);
-            frostedFrame = null;
         }
 
         internal void Focus(float opening, float blur)
@@ -134,7 +75,6 @@ namespace Wancheng
 
         private void OnDisable()
         {
-            ReleaseFrostedFrame();
             if (grade != null)
             {
                 Destroy(grade);

@@ -44,7 +44,6 @@ namespace Wancheng
         private static readonly string[] MovementKeys = { "W", "A", "S", "D" };
 
         private Camera sceneCamera;
-        private BattlefieldImage frostedBackground;
         private Font serif;
         private Font sans;
         private Texture2D parchment;
@@ -59,6 +58,9 @@ namespace Wancheng
         private Texture2D controlsDivider;
         private Texture2D dialogueBody;
         private Texture2D dialogueSpeaker;
+        private Texture2D dialogueRule;
+        private Texture2D dialogueAnswerPlate;
+        private Texture2D dialogueAnswerKey;
         private Texture2D orderPlate;
         private Texture2D orderTitleRule;
         private Texture2D orderReturnFrame;
@@ -101,6 +103,7 @@ namespace Wancheng
         private GUIStyle subtitleShadow;
         private GUIStyle dialogueInk;
         private GUIStyle dialogueName;
+        private GUIStyle dialogueAnswer;
         private bool stylesReady;
         private bool expanded;
         private ChapterView previousMode;
@@ -110,7 +113,6 @@ namespace Wancheng
         public void Initialize(Camera camera)
         {
             sceneCamera = camera;
-            frostedBackground = camera != null ? camera.GetComponent<BattlefieldImage>() : null;
         }
 
         internal void QaExpandOrder()
@@ -310,7 +312,7 @@ namespace Wancheng
                 DrawTaskBrush(Status);
             }
 
-            if (AnswerAnchor != null)
+            if (AnswerAnchor != null && string.IsNullOrWhiteSpace(Subtitle))
                 DrawAnswer(viewport);
             DrawSubtitle(viewport, searching);
         }
@@ -418,28 +420,38 @@ namespace Wancheng
                 name = string.IsNullOrWhiteSpace(name) ? SoundDirection : name + "\n" + SoundDirection;
 
             bool hasName = !string.IsNullOrEmpty(name);
-            float previousWidth = hasName ? 122f : 0f;
+            bool showAnswer = AnswerAnchor != null;
+            float totalWidth = Mathf.Min(viewport.width * .945f, 1210f);
+            float speakerWidth = hasName ? totalWidth * .092f : 0f;
+            float answerWidth = showAnswer ? totalWidth * .12f : 0f;
+            float answerGap = showAnswer ? 6f : 0f;
+            float lineWidth = totalWidth - speakerWidth - answerWidth - answerGap;
             var line = new GUIContent(Subtitle);
-            const float lineWidth = 700f;
-            float height = Mathf.Max(56f, dialogueInk.CalcHeight(line, lineWidth - 44) + 16f);
-            float x = (viewport.width - lineWidth - previousWidth) / 2;
-            float bottom = viewport.height - 74f;
-            float y = bottom - height;
+            float height = Mathf.Max(58f, dialogueInk.CalcHeight(line, lineWidth - 54f) + 16f);
+            float x = (viewport.width - totalWidth) * .5f;
+            float y = viewport.height - 74f - height;
 
             if (hasName)
             {
-                var namePlate = new Rect(x, y, 112, height);
-                if (frostedBackground != null)
-                    frostedBackground.DrawFrostedGlass(namePlate, viewport);
+                var namePlate = new Rect(x, y, speakerWidth, height);
                 Paint(namePlate, Color.white, dialogueSpeaker);
                 GUI.Label(namePlate, name, dialogueName);
             }
 
-            var linePlate = new Rect(x + previousWidth, y, lineWidth, height);
-            if (frostedBackground != null)
-                frostedBackground.DrawFrostedGlass(linePlate, viewport);
+            var linePlate = new Rect(x + speakerWidth, y, lineWidth, height);
             Paint(linePlate, Color.white, dialogueBody);
-            GUI.Label(new Rect(linePlate.x + 22, y, lineWidth - 44, height), line, dialogueInk);
+            if (dialogueRule != null)
+                Paint(new Rect(linePlate.x + 10f, y + (height - 32f) * .5f, 10f, 32f), Color.white, dialogueRule);
+            GUI.Label(new Rect(linePlate.x + 31f, y, lineWidth - 43f, height), line, dialogueInk);
+
+            if (showAnswer)
+            {
+                var answer = new Rect(linePlate.xMax + answerGap, y + (height - 40f) * .5f, answerWidth, 40f);
+                Paint(answer, dialogueAnswerPlate != null ? Color.white : Paper, dialogueAnswerPlate);
+                if (dialogueAnswerKey != null)
+                    Paint(new Rect(answer.x + 19f, answer.y + 5f, 28f, 30f), Color.white, dialogueAnswerKey);
+                GUI.Label(new Rect(answer.x + 51f, answer.y, answer.width - 58f, answer.height), "应答", dialogueAnswer);
+            }
         }
 
         private void DrawControls(Rect viewport)
@@ -742,8 +754,9 @@ namespace Wancheng
             controlLabel = Label(serif, 18, Ivory);
             subtitleLabel = Label(sans, 23, Ivory, TextAnchor.MiddleCenter, true);
             subtitleShadow = Label(sans, 23, Opacity(Color.black, 0.92f), TextAnchor.MiddleCenter, true);
-            dialogueInk = Label(serif, 17, Ink, TextAnchor.MiddleLeft, true);
-            dialogueName = Label(serif, 17, Ivory, TextAnchor.MiddleCenter, true);
+            dialogueInk = Label(serif, 21, Ink, TextAnchor.MiddleLeft, true);
+            dialogueName = Label(serif, 21, Ivory, TextAnchor.MiddleCenter, true);
+            dialogueAnswer = Label(serif, 17, Ink, TextAnchor.MiddleCenter, true);
 
             gameTitle.fontStyle = FontStyle.Bold;
             pageTitle.fontStyle = FontStyle.Bold;
@@ -766,8 +779,11 @@ namespace Wancheng
             interactionStrip = PaperTexture("field-interaction-strip");
             controlsStrip = PaperTexture("field-controls-strip");
             controlsDivider = PaperTexture("field-controls-divider");
-            dialogueBody = PaperTexture("glass-dialogue-blank");
-            dialogueSpeaker = PaperTexture("glass-speaker-blank");
+            dialogueBody = PaperTexture("dialogue-plate");
+            dialogueSpeaker = PaperTexture("speaker-plate");
+            dialogueRule = PaperTexture("dialogue-rule");
+            dialogueAnswerPlate = PaperTexture("answer-plate");
+            dialogueAnswerKey = PaperTexture("answer-key");
             orderPlate = PaperTexture("orders-objective-plate");
             orderTitleRule = PaperTexture("orders-title-rule");
             orderReturnFrame = PaperTexture("orders-return-frame");
