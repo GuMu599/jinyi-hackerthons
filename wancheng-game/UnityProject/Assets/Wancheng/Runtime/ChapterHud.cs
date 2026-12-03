@@ -103,6 +103,7 @@ namespace Wancheng
         private GUIStyle subtitleShadow;
         private GUIStyle dialogueInk;
         private GUIStyle dialogueName;
+        private GUIStyle dialogueNameSmall;
         private GUIStyle dialogueAnswer;
         private bool stylesReady;
         private bool expanded;
@@ -435,7 +436,8 @@ namespace Wancheng
             {
                 var namePlate = new Rect(x, y, speakerWidth, height);
                 Paint(namePlate, Color.white, dialogueSpeaker);
-                GUI.Label(new Rect(namePlate.x, namePlate.y - 4f, namePlate.width, namePlate.height), name, dialogueName);
+                GUI.Label(new Rect(namePlate.x, namePlate.y - 4f, namePlate.width, namePlate.height), name,
+                    name.IndexOf('\n') >= 0 ? dialogueNameSmall : dialogueName);
             }
 
             var linePlate = new Rect(x + speakerWidth, y, lineWidth, height);
@@ -757,6 +759,7 @@ namespace Wancheng
             subtitleShadow = Label(sans, 23, Opacity(Color.black, 0.92f), TextAnchor.MiddleCenter, true);
             dialogueInk = Label(serif, 30, Ink, TextAnchor.MiddleLeft, true);
             dialogueName = Label(serif, 34, Ivory, TextAnchor.MiddleCenter, true);
+            dialogueNameSmall = Label(serif, 23, Ivory, TextAnchor.MiddleCenter, true);
             dialogueAnswer = Label(serif, 26, Ink, TextAnchor.MiddleCenter, true);
 
             gameTitle.fontStyle = FontStyle.Bold;
@@ -769,6 +772,8 @@ namespace Wancheng
             redOrderLabel.fontStyle = FontStyle.Bold;
             articleName.fontStyle = FontStyle.Bold;
             contextVerb.fontStyle = FontStyle.Bold;
+            dialogueName.fontStyle = FontStyle.Bold;
+            dialogueNameSmall.fontStyle = FontStyle.Bold;
 
             parchment = PaperTexture("parchment");
             paperBrush = PaperTexture("paper-brush");

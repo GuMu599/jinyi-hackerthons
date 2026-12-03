@@ -40,7 +40,7 @@ namespace Wancheng
         private readonly Dictionary<string, Texture2D> settingsArt = new Dictionary<string, Texture2D>();
         private GUIStyle settingsTrack, settingsThumb;
         private GUIStyle title, body, small, objective, action, center, button, primary;
-        private GUIStyle dialogueText, dialogueName, dialogueAnswer, badge;
+        private GUIStyle dialogueText, dialogueName, dialogueNameSmall, dialogueAnswer, badge;
         private GUIStyle settingsFeedback;
         private Font serif, sans;
         internal bool SettingsOpen => settingsOpen;
@@ -182,7 +182,8 @@ namespace Wancheng
                 {
                     var speaker = new Rect(x, y, speakerWidth, height);
                     Draw(speaker, Color.white, dialogueSpeakerPlate);
-                    GUI.Label(new Rect(speaker.x, speaker.y - 4f, speaker.width, speaker.height), game.CurrentSpeaker, dialogueName);
+                    GUI.Label(new Rect(speaker.x, speaker.y - 4f, speaker.width, speaker.height), game.CurrentSpeaker,
+                        game.CurrentSpeaker.IndexOf('\n') >= 0 ? dialogueNameSmall : dialogueName);
                 }
 
                 var dialogue = new Rect(x + speakerWidth, y, lineWidth, height);
@@ -672,6 +673,9 @@ namespace Wancheng
             primary = Style(serif, 23, Ivory, TextAnchor.MiddleCenter);
             dialogueText = Style(serif, 30, Ink, TextAnchor.MiddleLeft, true);
             dialogueName = Style(serif, 34, Ivory, TextAnchor.MiddleCenter, true);
+            dialogueName.fontStyle = FontStyle.Bold;
+            dialogueNameSmall = Style(serif, 23, Ivory, TextAnchor.MiddleCenter, true);
+            dialogueNameSmall.fontStyle = FontStyle.Bold;
             dialogueAnswer = Style(serif, 26, Ink, TextAnchor.MiddleCenter, true);
             badge = Style(sans, 12, new Color32(194, 101, 67, 255), TextAnchor.MiddleCenter);
             settingsFeedback = Style(sans, 16, Rust, TextAnchor.MiddleLeft);
