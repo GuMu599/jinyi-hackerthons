@@ -28,7 +28,7 @@ namespace Wancheng
         private ChapterDisplaySize[] settingsResolutions = Array.Empty<ChapterDisplaySize>();
         private int settingsQualityDraft;
         private float settingsAppliedUntil;
-        private Texture2D paperTexture, brushTexture, focusDot;
+        private Texture2D paperTexture, paperBrush, brushTexture, focusDot;
         private Texture2D dialogueBody, dialogueSpeaker, fieldControls, fieldInteraction, fieldObjectiveMark, fieldTargetMark;
         private Texture2D[] fieldControlPieces;
         private Texture2D interactionKey;
@@ -47,6 +47,7 @@ namespace Wancheng
         {
             game = chapter;
             paperTexture = Resources.Load<Texture2D>("PaperUi/parchment");
+            paperBrush = Resources.Load<Texture2D>("PaperUi/paper-brush");
             brushTexture = Resources.Load<Texture2D>("PaperUi/ink-brush");
             dialogueBody = Resources.Load<Texture2D>("PaperUi/dialogue-body");
             dialogueSpeaker = Resources.Load<Texture2D>("PaperUi/dialogue-speaker");
