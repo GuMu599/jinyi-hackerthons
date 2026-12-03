@@ -12,6 +12,7 @@ namespace Wancheng
         private static readonly List<VisibleName> VisibleNames = new List<VisibleName>();
         private static readonly List<Rect> Occupied = new List<Rect>();
         private static GUIStyle nameStyle;
+        private static Texture2D namePlate;
         private static int drawnFrame = -1;
 
         private Transform head;
@@ -131,12 +132,13 @@ namespace Wancheng
             Occupied.Clear();
             if (nameStyle == null)
             {
-                nameStyle = new GUIStyle(GUI.skin.label)
+                nameStyle = new GUIStyle
                 {
                     font = Resources.Load<Font>("WanchengSerif"),
                     alignment = TextAnchor.MiddleCenter,
                     clipping = TextClipping.Overflow
                 };
+                namePlate = Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-target-name");
             }
             float scale = Mathf.Clamp(Mathf.Min(Screen.width / 1280f, Screen.height / 720f), .75f, 1.65f);
             nameStyle.fontSize = Mathf.RoundToInt(18f * scale);
@@ -154,6 +156,13 @@ namespace Wancheng
                 Occupied.Add(rect);
 
                 float opacity = 1f - Mathf.InverseLerp(FadeDistance, ShowDistance, name.Distance);
+                if (namePlate != null)
+                {
+                    Color oldColor = GUI.color;
+                    GUI.color = new Color(1f, 1f, 1f, opacity);
+                    GUI.DrawTexture(rect, namePlate, ScaleMode.StretchToFill, true);
+                    GUI.color = oldColor;
+                }
                 nameStyle.normal.textColor = new Color(.12f, .09f, .07f, opacity * .94f);
                 GUI.Label(new Rect(rect.x + scale, rect.y + scale, rect.width, rect.height), name.Tag.content, nameStyle);
                 nameStyle.normal.textColor = new Color(.97f, .92f, .81f, opacity);

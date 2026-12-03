@@ -11,6 +11,14 @@ namespace Wancheng
         private static readonly Color Rust = new Color32(132, 54, 41, 255);
         private static readonly Color Shade = new Color32(32, 27, 23, 209);
         private static readonly Color Line = new Color32(117, 96, 71, 173);
+        private static readonly Rect[] FieldControlRects =
+        {
+            new Rect(217f, 675f, 26f, 30f), new Rect(245f, 675f, 27f, 30f), new Rect(273f, 675f, 27f, 30f),
+            new Rect(301f, 675f, 29f, 30f), new Rect(336f, 676f, 45f, 28f), new Rect(413f, 677f, 11f, 28f),
+            new Rect(494f, 675f, 49f, 29f), new Rect(549f, 675f, 50f, 29f), new Rect(662f, 677f, 12f, 28f),
+            new Rect(745f, 675f, 40f, 29f), new Rect(793f, 675f, 46f, 29f), new Rect(904f, 677f, 11f, 28f),
+            new Rect(985f, 675f, 40f, 30f), new Rect(1031f, 676f, 45f, 28f)
+        };
         private CampaignChapter game;
         private bool readingCompleted;
         private int selectedOrder = -1, chroniclePage;
@@ -21,12 +29,16 @@ namespace Wancheng
         private float settingsAppliedUntil;
         private Texture2D paperTexture, brushTexture, focusDot;
         private Texture2D dialogueBody, dialogueSpeaker, fieldControls, fieldInteraction, fieldObjectiveMark, fieldTargetMark;
+        private Texture2D[] fieldControlPieces;
+        private Texture2D interactionKey;
         private Texture2D ordersObjective, ordersRule, ordersReturn;
         private Texture2D pausePaper, pausePrimary, pauseRule;
         private Texture2D completePaper, completePrimary, completeSecondary, completeRule;
         private Texture2D completedPaper, completedStamp, completedRule;
+        private readonly Dictionary<string, Texture2D> settingsArt = new Dictionary<string, Texture2D>();
+        private GUIStyle settingsTrack, settingsThumb;
         private GUIStyle title, body, small, objective, action, center, button, primary, subtitle, badge;
-        private GUIStyle controlsHint;
+        private GUIStyle settingsFeedback;
         private Font serif, sans;
         internal bool SettingsOpen => settingsOpen;
 
@@ -41,6 +53,24 @@ namespace Wancheng
             fieldInteraction = Resources.Load<Texture2D>("PaperUi/field-interaction-strip");
             fieldObjectiveMark = Resources.Load<Texture2D>("PaperUi/field-objective-mark");
             fieldTargetMark = Resources.Load<Texture2D>("PaperUi/field-target-mark");
+            interactionKey = Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-interaction-key");
+            fieldControlPieces = new[]
+            {
+                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-key-w"),
+                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-key-a"),
+                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-key-s"),
+                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-key-d"),
+                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-label-move"),
+                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-controls-divider-1"),
+                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-key-shift"),
+                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-label-run"),
+                Resources.Load<Texture2D>("PaperUi/field-controls-divider"),
+                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-key-tab"),
+                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-label-orders"),
+                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-controls-divider-3"),
+                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-key-esc"),
+                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-label-pause")
+            };
             ordersObjective = Resources.Load<Texture2D>("PaperUi/orders-objective-plate");
             ordersRule = Resources.Load<Texture2D>("PaperUi/orders-title-rule");
             ordersReturn = Resources.Load<Texture2D>("PaperUi/orders-return-frame");
@@ -54,6 +84,7 @@ namespace Wancheng
             completedPaper = Resources.Load<Texture2D>("PaperUi/completed-orders-paper");
             completedStamp = Resources.Load<Texture2D>("PaperUi/completed-stamp");
             completedRule = Resources.Load<Texture2D>("PaperUi/completed-title-rule");
+            LoadSettingsArt();
             focusDot = new Texture2D(24, 24, TextureFormat.RGBA32, false) { name = "交互白点" };
             for (int y = 0; y < focusDot.height; y++)
             for (int x = 0; x < focusDot.width; x++)
@@ -112,12 +143,7 @@ namespace Wancheng
             if (showFieldHud)
             {
                 DrawObjectiveNotice();
-                if (!string.IsNullOrEmpty(game.CurrentControls) && fieldControls != null)
-                {
-                    var controls = new Rect(viewport.width - 534f, 18f, 518f, 27f);
-                    Draw(controls, Color.white, fieldControls);
-                    GUI.Label(new Rect(controls.x + 13f, controls.y, controls.width - 26f, controls.height), game.CurrentControls, controlsHint);
-                }
+                DrawCampaignControls(viewport);
                 if (game.DragProgress >= 0f)
                     DrawDragArc(viewport);
                 else if (!game.AimHudSuppressed)
@@ -161,7 +187,9 @@ namespace Wancheng
             if (opacity <= 0f)
                 return;
 
-            DrawSheet(new Rect(14f, 18f, 419f, 46f), opacity);
+            var heading = new Rect(14f, 18f, 419f, 46f);
+            Draw(new Rect(heading.x + 2f, heading.y + 3f, heading.width, heading.height), new Color(0, 0, 0, .28f * opacity));
+            Draw(heading, WithOpacity(Color.white, opacity), paperBrush);
             Draw(new Rect(14f, 70f, 439f, 55f), WithOpacity(Shade, opacity), brushTexture);
             Color previous = GUI.color;
             GUI.color = WithOpacity(previous, opacity);
@@ -174,11 +202,25 @@ namespace Wancheng
             GUI.color = previous;
         }
 
+        private void DrawCampaignControls(Rect viewport)
+        {
+            if (fieldControls == null)
+                return;
+
+            Vector2 anchor = new Vector2((viewport.width - 1280f) * .5f, viewport.height - 720f);
+            float opacity = Mathf.Lerp(1f, .82f, Mathf.Clamp01((Time.unscaledTime - 6f) / 1.5f));
+            Color tint = WithOpacity(Color.white, opacity);
+            Draw(new Rect(anchor.x + 199f, anchor.y + 668f, 906f, 46f), tint, fieldControls);
+            for (int index = 0; index < fieldControlPieces.Length; index++)
+                Draw(new Rect(anchor.x + FieldControlRects[index].x, anchor.y + FieldControlRects[index].y,
+                    FieldControlRects[index].width, FieldControlRects[index].height), tint, fieldControlPieces[index]);
+        }
+
         private void DrawBalance(Rect viewport)
         {
             float lean = game.BalanceDeflection;
             var bounds = new Rect(viewport.center.x - 122f, viewport.height - 242f, 244f, 43f);
-            Draw(bounds, Shade);
+            Draw(bounds, fieldInteraction != null ? Color.white : Shade, fieldInteraction);
             var track = new Rect(bounds.x + 42f, bounds.y + 19f, bounds.width - 84f, 6f);
             Draw(track, Line);
             Draw(new Rect(track.x, track.y, track.width * .14f, track.height), Rust);
@@ -229,9 +271,9 @@ namespace Wancheng
             float width = Mathf.Clamp(small.CalcSize(new GUIContent(game.CompletionNotice)).x + 34f, 220f, 418f);
             var ribbon = new Rect(15f, 130f, width, 38f);
             Draw(new Rect(ribbon.x + 2f, ribbon.y + 3f, ribbon.width, ribbon.height), new Color(0, 0, 0, .32f * opacity));
-            Color paper = paperTexture == null ? Paper : Color.white;
+            Color paper = paperBrush == null ? Paper : Color.white;
             paper.a = opacity;
-            Draw(ribbon, paper, paperTexture);
+            Draw(ribbon, paper, paperBrush);
             Draw(new Rect(ribbon.x, ribbon.y, 4f, ribbon.height), new Color(Rust.r, Rust.g, Rust.b, opacity));
             Color previous = GUI.color;
             GUI.color = new Color(previous.r, previous.g, previous.b, previous.a * opacity);
@@ -258,9 +300,9 @@ namespace Wancheng
             float left = Mathf.Clamp(anchor.x - width * .5f, 10f, viewport.width - width - 10f);
             float top = Mathf.Min(anchor.y + 14f, viewport.height - 38f);
             var label = new Rect(left, top, width, 30f);
-            Draw(label, Shade);
+            Draw(label, fieldInteraction != null ? Color.white : Shade, fieldInteraction);
             var key = new Rect(label.x + 7f, label.y + 4f, 23f, 22f);
-            Draw(key, Ivory);
+            Draw(key, interactionKey != null ? Color.white : Ivory, interactionKey);
             GUI.Label(key, "E", button);
             GUI.Label(new Rect(key.xMax + 8f, label.y, width - 41f, label.height), game.FocusAction, action);
         }
@@ -272,7 +314,7 @@ namespace Wancheng
             var records = game.KnownOrders;
             if (string.IsNullOrEmpty(game.CurrentObjective) && records.Count > 0)
                 readingCompleted = true;
-            DrawLayer(paper, readingCompleted ? completedPaper : pausePaper);
+            DrawLayer(paper, completedPaper);
             DrawPageHeader(paper, "军令", readingCompleted ? completedRule : ordersRule);
             var currentTab = new Rect(paper.x + 29f, paper.y + 101f, 149f, 38f);
             var completedTab = new Rect(paper.x + 195f, paper.y + 101f, 161f, 38f);
@@ -307,7 +349,7 @@ namespace Wancheng
         private void DrawPause(Rect viewport)
         {
             Draw(viewport, new Color(0, 0, 0, .26f));
-            var paper = new Rect(viewport.center.x - 202f, viewport.center.y - 168f, 404f, 336f);
+            var paper = new Rect(viewport.center.x - 227f, viewport.center.y - 168f, 454f, 336f);
             DrawLayer(paper, pausePaper);
             DrawPageHeader(paper, "暂停", pauseRule);
             if (DrawButton(new Rect(paper.x + 39f, paper.y + 95f, paper.width - 78f, 43f), "继续", true, pausePrimary))
@@ -323,26 +365,28 @@ namespace Wancheng
         private void DrawFinished(Rect viewport)
         {
             Draw(viewport, new Color(0, 0, 0, .29f));
-            var paper = new Rect(viewport.center.x - 405f, viewport.center.y - 218f, 810f, 436f);
+            var paper = new Rect(viewport.center.x - 305f, viewport.center.y - 288f, 610f, 576f);
             DrawLayer(paper, completePaper);
             DrawPageHeader(paper, "皖城战史", completedRule ?? completeRule);
             if (completedStamp != null)
                 Draw(new Rect(paper.xMax - 82f, paper.y + 17f, 48f, 48f), Color.white, completedStamp);
+            float tabWidth = (paper.width - 56f - 24f) / Chronicle.Length;
             for (int index = 0; index < Chronicle.Length; index++)
             {
-                if (DrawButton(new Rect(paper.x + 28f, paper.y + 103f + index * 45f, 170f, 37f), Chronicle[index].Title, chroniclePage == index))
+                var tab = new Rect(paper.x + 28f + index * (tabWidth + 8f), paper.y + 96f, tabWidth, 38f);
+                if (DrawButton(tab, Chronicle[index].Title, chroniclePage == index))
                     chroniclePage = index;
             }
-            Draw(new Rect(paper.x + 216f, paper.y + 101f, 1f, 226f), Line);
             var entry = Chronicle[chroniclePage];
-            GUI.Label(new Rect(paper.x + 244f, paper.y + 100f, 536f, 43f), entry.Title, title);
-            GUI.Label(new Rect(paper.x + 244f, paper.y + 153f, 524f, 150f), entry.Text, body);
-            GUI.Label(new Rect(paper.x + 244f, paper.y + 287f, 524f, 47f), entry.Source, small);
+            Draw(new Rect(paper.x + 28f, paper.y + 148f, paper.width - 56f, 1f), Line);
+            GUI.Label(new Rect(paper.x + 32f, paper.y + 163f, paper.width - 64f, 43f), entry.Title, title);
+            GUI.Label(new Rect(paper.x + 32f, paper.y + 216f, paper.width - 64f, 173f), entry.Text, body);
+            GUI.Label(new Rect(paper.x + 32f, paper.y + 395f, paper.width - 64f, 42f), entry.Source, small);
             if (DrawButton(new Rect(paper.x + 28f, paper.yMax - 69f, 170f, 43f), "查阅军令", false, completeSecondary))
                 game.SetOrders(true);
-            if (DrawButton(new Rect(paper.x + 419f, paper.yMax - 69f, 160f, 43f), "重试本章", false, completeSecondary))
+            if (DrawButton(new Rect(paper.x + 218f, paper.yMax - 69f, 160f, 43f), "重试本章", false, completeSecondary))
                 game.Replay();
-            if (DrawButton(new Rect(paper.x + 597f, paper.yMax - 69f, 183f, 43f), "回到第一章", true, completePrimary))
+            if (DrawButton(new Rect(paper.x + 398f, paper.yMax - 69f, 184f, 43f), "回到第一章", true, completePrimary))
                 game.Continue();
         }
 
@@ -376,13 +420,9 @@ namespace Wancheng
         private bool DrawButton(Rect bounds, string name, bool filled, Texture2D frame = null)
         {
             bool hover = bounds.Contains(Event.current.mousePosition);
-            Color fill = filled ? Rust : Paper;
-            if (hover)
-                fill = filled ? new Color32(157, 71, 47, 255) : new Color32(207, 183, 146, 255);
+            Texture2D art = frame != null ? frame : (filled ? completePrimary : completeSecondary);
             bool clicked = GUI.Button(bounds, GUIContent.none, GUIStyle.none);
-            Draw(bounds, frame != null ? (hover ? new Color(.93f, .89f, .82f) : Color.white) : fill, frame);
-            if (frame == null)
-                Draw(new Rect(bounds.x, bounds.yMax - 1f, bounds.width, 1f), Line);
+            Draw(bounds, hover ? new Color(.93f, .89f, .82f) : Color.white, art);
             GUI.Label(bounds, name, filled ? primary : button);
             return clicked;
         }
@@ -410,81 +450,164 @@ namespace Wancheng
         private void DrawSettings(Rect viewport)
         {
             Draw(viewport, new Color(0f, 0f, 0f, .42f));
-            Rect panel = new Rect(viewport.center.x - 415f, viewport.center.y - 254f, 830f, 508f);
-            DrawLayer(panel, Resources.Load<Texture2D>("PaperUi/settings-paper"));
-            GUI.Label(new Rect(panel.x + 36f, panel.y + 18f, panel.width - 72f, 52f), "设 置", title);
-            DrawLayer(new Rect(panel.x + 36f, panel.y + 74f, panel.width - 72f, 5f), ordersRule);
+            Rect canvas = new Rect((viewport.width - 1280f) * .5f, (viewport.height - 720f) * .5f, 1280f, 720f);
+            GUI.BeginGroup(canvas);
+            DrawSettingArt("paper", 448, 226, 2108, 1242);
+            DrawSettingArt("title", 1166, 260, 1392, 364);
+            DrawSettingArt("title-rule-left", 552, 306, 1106, 328);
+            DrawSettingArt("title-rule-right", 1452, 306, 2010, 328);
+            DrawSettingArt("separator", 548, 572, 2014, 590);
+            DrawSettingArt("separator-audio", 548, 910, 2014, 930);
+            DrawSettingArt("separator-mode", 1306, 460, 1330, 546);
+            DrawSettingArt("display-heading", 578, 374, 696, 444);
+            DrawSettingArt("audio-heading", 578, 600, 696, 670);
+            DrawSettingArt("controls-heading", 578, 938, 696, 1008);
+            DrawSettingArt("red-mark", 550, 378, 574, 438);
+            DrawSettingArt("audio-mark", 550, 608, 574, 668);
+            DrawSettingArt("controls-mark", 550, 944, 574, 1006);
+            DrawSettingArt("display-label", 566, 468, 760, 532);
+            DrawSettingArt("resolution-label", 1382, 470, 1540, 532);
+            DrawSettingArt("master-label", 568, 690, 726, 750);
+            GUI.Label(new Rect(284, 381, 119, 30), "环境声", small);
+            DrawSettingArt("sfx-label", 568, 832, 676, 892);
+            DrawSettingArt("mouse-label", 566, 1016, 802, 1080);
 
-            float left = panel.x + 50f;
-            float right = panel.xMax - 50f;
-            float row = panel.y + 126f;
-            GUI.Label(new Rect(left, row, 150f, 34f), "画面", small);
-            GUI.Label(new Rect(left + 165f, row, 108f, 34f), "显示模式", small);
-            if (DrawButton(new Rect(left + 275f, row, 104f, 36f), "全屏", settingsDraft.Fullscreen))
-                settingsDraft = settingsDraft.WithDisplay(settingsDraft.Width, settingsDraft.Height, true);
-            if (DrawButton(new Rect(left + 390f, row, 104f, 36f), "窗口", !settingsDraft.Fullscreen))
-                settingsDraft = settingsDraft.WithDisplay(settingsDraft.Width, settingsDraft.Height, false);
-            GUI.Label(new Rect(left + 510f, row, 86f, 34f), "画质", small);
-            for (int quality = 0; quality < 3; quality++)
-                if (DrawButton(new Rect(left + 588f + quality * 47f, row, 46f, 36f),
-                    BattlefieldImage.Label(quality), settingsQualityDraft == quality))
-                    settingsQualityDraft = quality;
-
-            row += 57f;
-            GUI.Label(new Rect(left + 165f, row, 108f, 34f), "分辨率", small);
-            string resolution = new ChapterDisplaySize(settingsDraft.Width, settingsDraft.Height).ToString();
-            if (DrawButton(new Rect(left + 275f, row, 220f, 36f), resolution + (resolutionMenu ? " ▲" : " ▼"), false))
-                resolutionMenu = !resolutionMenu;
-            float resolutionMenuTop = row + 39f;
-
-            row = panel.y + 220f;
-            GUI.Label(new Rect(left, row, 140f, 34f), "声音", small);
-            DrawSettingSlider("主音量", ref row, left + 165f, settingsDraft.Master, 0f, 1f, (v) => settingsDraft = settingsDraft.WithAudio(v, settingsDraft.Ambience, settingsDraft.Effects));
-            DrawSettingSlider("环境声", ref row, left + 165f, settingsDraft.Ambience, 0f, 1f, (v) => settingsDraft = settingsDraft.WithAudio(settingsDraft.Master, v, settingsDraft.Effects));
-            DrawSettingSlider("音效", ref row, left + 165f, settingsDraft.Effects, 0f, 1f, (v) => settingsDraft = settingsDraft.WithAudio(settingsDraft.Master, settingsDraft.Ambience, v));
-            row += 8f;
-            GUI.Label(new Rect(left, row, 140f, 34f), "操作", small);
-            DrawSettingSlider("鼠标灵敏度", ref row, left + 165f, settingsDraft.Sensitivity,
-                ChapterPreferences.MinimumSensitivity, ChapterPreferences.MaximumSensitivity,
-                (v) => settingsDraft = settingsDraft.WithSensitivity(v));
-
-            if (Time.unscaledTime < settingsAppliedUntil)
-                GUI.Label(new Rect(left, panel.yMax - 74f, 150f, 34f), "已应用", small);
-            if (DrawButton(new Rect(left, panel.yMax - 58f, 155f, 40f), "恢复默认", false))
-                settingsDraft = ChapterPreferences.Defaults.WithSupportedDisplay(settingsResolutions);
-            if (DrawButton(new Rect(left + 290f, panel.yMax - 58f, 155f, 40f), "返回", false))
-                CloseSettings();
-            if (DrawButton(new Rect(right - 155f, panel.yMax - 58f, 155f, 40f), "应用", true, completePrimary))
+            bool wasEnabled = GUI.enabled;
+            GUI.enabled = wasEnabled && !resolutionMenu;
+            if (DrawSettingMode(true))
             {
-                ChapterPreferences applied = game.ApplyPreferences(settingsDraft);
-                settingsDraft = applied;
+                settingsDraft = settingsDraft.WithDisplay(settingsDraft.Width, settingsDraft.Height, true);
+                settingsAppliedUntil = 0f;
+            }
+            if (DrawSettingMode(false))
+            {
+                settingsDraft = settingsDraft.WithDisplay(settingsDraft.Width, settingsDraft.Height, false);
+                settingsAppliedUntil = 0f;
+            }
+            GUI.Label(new Rect(729, 190, 92, 30), "画质", small);
+            for (int quality = 0; quality < 3; quality++)
+            {
+                Rect option = new Rect(807 + quality * 61, 192, 56, 26);
+                if (DrawButton(option, BattlefieldImage.Label(quality), settingsQualityDraft == quality,
+                    settingsArt[settingsQualityDraft == quality ? "selected-mode" : "mode-frame"]))
+                {
+                    settingsQualityDraft = quality;
+                    settingsAppliedUntil = 0f;
+                }
+            }
+
+            DrawSettingsSlider(361.5f, settingsDraft.Master, 0f, 1f,
+                value => settingsDraft = settingsDraft.WithAudio(value, settingsDraft.Ambience, settingsDraft.Effects));
+            DrawSettingsSlider(396.5f, settingsDraft.Ambience, 0f, 1f,
+                value => settingsDraft = settingsDraft.WithAudio(settingsDraft.Master, value, settingsDraft.Effects));
+            DrawSettingsSlider(432f, settingsDraft.Effects, 0f, 1f,
+                value => settingsDraft = settingsDraft.WithAudio(settingsDraft.Master, settingsDraft.Ambience, value));
+            DrawSettingsSlider(523.5f, settingsDraft.Sensitivity, ChapterPreferences.MinimumSensitivity,
+                ChapterPreferences.MaximumSensitivity, value => settingsDraft = settingsDraft.WithSensitivity(value));
+
+            DrawSettingArt("reset-frame", 592, 1110, 990, 1216);
+            DrawSettingArt("secondary-frame", 1080, 1110, 1480, 1216);
+            DrawSettingArt("primary", 1568, 1112, 1970, 1216);
+            DrawSettingArt("reset-label", 696, 1134, 898, 1196);
+            DrawSettingArt("return-label", 1230, 1134, 1340, 1196);
+            DrawSettingArt("apply-label", 1718, 1134, 1822, 1192);
+            if (GUI.Button(SettingsRect(592, 1110, 990, 1216), GUIContent.none, GUIStyle.none))
+            {
+                settingsDraft = ChapterPreferences.Defaults.WithSupportedDisplay(settingsResolutions);
+                settingsQualityDraft = 1;
+                settingsAppliedUntil = 0f;
+            }
+            if (GUI.Button(SettingsRect(1080, 1110, 1480, 1216), GUIContent.none, GUIStyle.none))
+                CloseSettings();
+            if (GUI.Button(SettingsRect(1568, 1112, 1970, 1216), GUIContent.none, GUIStyle.none))
+            {
+                settingsDraft = game.ApplyPreferences(settingsDraft);
                 BattlefieldImage.Select(settingsQualityDraft);
                 settingsAppliedUntil = Time.unscaledTime + 2.2f;
             }
+            if (Time.unscaledTime < settingsAppliedUntil)
+                GUI.Label(new Rect(1010, 190, 168, 30), "已应用", settingsFeedback);
+            GUI.enabled = wasEnabled;
+
+            Rect resolution = SettingsRect(1576, 460, 2000, 540);
+            DrawSettingArt("resolution-frame", 1576, 460, 2000, 540);
+            DrawSettingArt("resolution-arrow", 1938, 478, 1990, 526);
+            GUI.Label(new Rect(799, 234, 150, 31), new ChapterDisplaySize(settingsDraft.Width, settingsDraft.Height).ToString(), small);
+            if (GUI.Button(resolution, GUIContent.none, GUIStyle.none))
+                resolutionMenu = !resolutionMenu;
             if (resolutionMenu)
             {
-                int shown = Mathf.Min(settingsResolutions.Length, 8);
-                for (int index = 0; index < shown; index++)
+                Rect choices = new Rect(resolution.x, resolution.yMax + 2f, resolution.width, settingsResolutions.Length * 30f + 10f);
+                if (Event.current.type == EventType.MouseDown && !resolution.Contains(Event.current.mousePosition) && !choices.Contains(Event.current.mousePosition))
                 {
-                    ChapterDisplaySize choice = settingsResolutions[index];
-                    if (DrawButton(new Rect(left + 275f, resolutionMenuTop + index * 31f, 220f, 30f), choice.ToString(), false))
+                    resolutionMenu = false;
+                    Event.current.Use();
+                }
+                Draw(new Rect(choices.x + 2f, choices.y + 3f, choices.width, choices.height), new Color(0f, 0f, 0f, .3f));
+                Draw(choices, Color.white, settingsArt["paper"]);
+                for (int index = 0; index < settingsResolutions.Length; index++)
+                {
+                    ChapterDisplaySize size = settingsResolutions[index];
+                    Rect option = new Rect(choices.x + 5f, choices.y + 5f + index * 30f, choices.width - 10f, 30f);
+                    if (DrawButton(option, size.ToString(), size.Matches(settingsDraft.Width, settingsDraft.Height), settingsArt["mode-frame"]))
                     {
-                        settingsDraft = settingsDraft.WithDisplay(choice.Width, choice.Height, settingsDraft.Fullscreen);
+                        settingsDraft = settingsDraft.WithDisplay(size.Width, size.Height, settingsDraft.Fullscreen);
+                        settingsAppliedUntil = 0f;
                         resolutionMenu = false;
                     }
                 }
             }
+            GUI.EndGroup();
         }
 
-        private void DrawSettingSlider(string label, ref float y, float x, float value, float min, float max, Action<float> set)
+        private bool DrawSettingMode(bool fullscreen)
         {
-            GUI.Label(new Rect(x, y, 112f, 30f), label, small);
-            float next = GUI.HorizontalSlider(new Rect(x + 122f, y + 7f, 330f, 24f), value, min, max);
-            GUI.Label(new Rect(x + 464f, y, 55f, 30f), $"{Mathf.RoundToInt(Mathf.InverseLerp(min, max, next) * 100f)}%", small);
-            if (Mathf.Abs(next - value) > .005f)
-                set(Mathf.Round(next * 100f) / 100f);
-            y += 37f;
+            bool selected = settingsDraft.Fullscreen == fullscreen;
+            Rect frame = SettingsRect(fullscreen ? 830 : 1066, 460, fullscreen ? 1014 : 1262, fullscreen ? 542 : 544);
+            Draw(frame, Color.white, settingsArt[selected ? "selected-mode" : "mode-frame"]);
+            Draw(SettingsRect(fullscreen ? 894 : 1130, fullscreen ? 472 : 470, fullscreen ? 994 : 1236, fullscreen ? 528 : 528),
+                Color.white, settingsArt[fullscreen ? "fullscreen-label" : "window-label"]);
+            Draw(SettingsRect(fullscreen ? 846 : 1088, 478, fullscreen ? 894 : 1136, 526), Color.white,
+                settingsArt[selected ? "radio-light" : "radio-dark"]);
+            return GUI.Button(SettingsRect(fullscreen ? 830 : 1066, 460, fullscreen ? 1014 : 1262, 544), GUIContent.none, GUIStyle.none);
         }
+
+        private void DrawSettingsSlider(float centerY, float value, float min, float max, Action<float> set)
+        {
+            const float left = 416.5f;
+            const float right = 950f;
+            Rect hit = new Rect(left - 7f, centerY - 12f, right - left + 14f, 24f);
+            float next = GUI.HorizontalSlider(hit, value, min, max, settingsTrack, settingsThumb);
+            if (Mathf.Abs(next - value) > .005f)
+            {
+                next = Mathf.Clamp(Mathf.Round(next * 100f) / 100f, min, max);
+                set(next);
+                settingsAppliedUntil = 0f;
+            }
+            float fill = Mathf.InverseLerp(min, max, next) * (right - left);
+            Draw(new Rect(left, centerY - 2f, right - left, 4f), new Color(.35f, .29f, .22f, .35f));
+            Draw(new Rect(left, centerY - 2f, fill, 4f), Rust);
+            DrawSettingArt("thumb", Mathf.RoundToInt((left + fill - 9f) * 2f), Mathf.RoundToInt((centerY - 8.5f) * 2f),
+                Mathf.RoundToInt((left + fill + 9f) * 2f), Mathf.RoundToInt((centerY + 8.5f) * 2f));
+            if (GUI.enabled && hit.Contains(Event.current.mousePosition))
+                GUI.Label(new Rect(right + 12f, centerY - 15f, 53f, 30f), $"{Mathf.RoundToInt(Mathf.InverseLerp(min, max, next) * 100f)}%", small);
+        }
+
+        private void LoadSettingsArt()
+        {
+            string[] ids = { "paper", "title", "title-rule-left", "title-rule-right", "display-heading", "audio-heading", "controls-heading", "red-mark", "audio-mark", "controls-mark", "separator", "separator-audio", "separator-mode", "display-label", "selected-mode", "fullscreen-label", "radio-light", "mode-frame", "window-label", "radio-dark", "resolution-label", "resolution-frame", "resolution-arrow", "master-label", "sfx-label", "mouse-label", "thumb", "reset-frame", "reset-label", "secondary-frame", "return-label", "primary", "apply-label" };
+            foreach (string id in ids)
+                settingsArt[id] = Resources.Load<Texture2D>("PaperUi/settings-" + id);
+        }
+
+        private void DrawSettingArt(string id, int x0, int y0, int x1, int y1)
+        {
+            if (settingsArt[id] != null)
+                Draw(SettingsRect(x0, y0, x1, y1), Color.white, settingsArt[id]);
+        }
+
+        private static Rect SettingsRect(int x0, int y0, int x1, int y1)
+            => new Rect(x0 / 2f, y0 / 2f, (x1 - x0) / 2f, (y1 - y0) / 2f);
 
         private static void Draw(Rect bounds, Color color, Texture2D texture = null)
         {
@@ -514,7 +637,9 @@ namespace Wancheng
             primary = Style(serif, 23, Ivory, TextAnchor.MiddleCenter);
             subtitle = Style(sans, 22, Ivory, TextAnchor.MiddleLeft, true);
             badge = Style(sans, 12, new Color32(194, 101, 67, 255), TextAnchor.MiddleCenter);
-            controlsHint = Style(sans, 14, Ink, TextAnchor.MiddleCenter);
+            settingsFeedback = Style(sans, 16, Rust, TextAnchor.MiddleLeft);
+            settingsTrack = new GUIStyle { fixedHeight = 24 };
+            settingsThumb = new GUIStyle { fixedWidth = 14, fixedHeight = 24 };
         }
 
         private static GUIStyle Style(Font font, int size, Color color, TextAnchor align, bool wrap = false)

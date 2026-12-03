@@ -343,7 +343,11 @@ namespace Wancheng
         {
             var content = new GUIContent(hint);
             float width = hintLabel.CalcSize(content).x;
-            DrawBrush(new Rect(19, 112, width + 74, 35), inkBrush, Ink, 0.72f);
+            var strip = new Rect(19, 112, width + 74, 35);
+            if (inkBrush != null)
+                Paint(strip, Color.white, inkBrush);
+            else
+                DrawBrush(strip, inkBrush, Ink, 0.72f);
             GUI.Label(new Rect(38, 112, width + 8, 35), content, hintLabel);
         }
 
