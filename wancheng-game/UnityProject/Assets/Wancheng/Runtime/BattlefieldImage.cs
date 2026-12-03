@@ -14,8 +14,7 @@ namespace Wancheng
         private static int storedQuality = -1;
         private Camera view;
         private Material grade;
-        [System.NonSerialized]
-        private RenderTexture frostedFrame;
+        private static RenderTexture frostedFrame;
 
         internal float EyeOpening { get; private set; } = 1f;
         internal float FocusBlur { get; private set; }
