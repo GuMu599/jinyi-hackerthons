@@ -91,12 +91,21 @@ namespace Wancheng
             if (frostedFrame == null || viewport.width <= 0f || viewport.height <= 0f)
                 return;
 
+            const float roundedCornerInset = 12f;
+            var interior = new Rect(
+                bounds.x + roundedCornerInset,
+                bounds.y + roundedCornerInset,
+                bounds.width - roundedCornerInset * 2f,
+                bounds.height - roundedCornerInset * 2f);
+            if (interior.width <= 0f || interior.height <= 0f)
+                return;
+
             var textureCoordinates = new Rect(
-                bounds.x / viewport.width,
-                1f - bounds.yMax / viewport.height,
-                bounds.width / viewport.width,
-                bounds.height / viewport.height);
-            GUI.DrawTextureWithTexCoords(bounds, frostedFrame, textureCoordinates, true);
+                interior.x / viewport.width,
+                1f - interior.yMax / viewport.height,
+                interior.width / viewport.width,
+                interior.height / viewport.height);
+            GUI.DrawTextureWithTexCoords(interior, frostedFrame, textureCoordinates, true);
         }
 
         private void ReleaseFrostedFrame()
