@@ -59,13 +59,12 @@ namespace Wancheng
 
         private void OnRenderImage(RenderTexture source, RenderTexture destination)
         {
+            CaptureFrostedFrame(source);
+
             if (grade == null)
                 Graphics.Blit(source, destination);
             else
                 Graphics.Blit(source, destination, grade);
-
-            RenderTexture captureSource = ReferenceEquals(destination, null) ? source : destination;
-            CaptureFrostedFrame(captureSource);
         }
 
         private void CaptureFrostedFrame(RenderTexture source)
