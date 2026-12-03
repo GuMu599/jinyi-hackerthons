@@ -65,7 +65,7 @@ namespace Wancheng
             Check(game.Hud.Mode == ChapterView.Title, "Title is the startup screen");
             CheckBattlefieldAssets();
             CheckPaperUiAssets();
-            Check(Resources.LoadAll<AudioClip>("Voice").Length == 19, "The player includes the 19 documented Chapter One voice clips");
+            Check(Resources.LoadAll<AudioClip>("Voice").Length == 99, "The campaign includes all 19 Chapter One clips and 80 unique later dialogue clips");
             var movementData = Resources.Load<TextAsset>("TeammateLocomotion");
             Check(movementData != null && movementData.text.Contains("d782d96cd4a4ea97e75de6c28fc8e480f198892e"),
                 "The shipped movement data comes from the requested GitHub commit");

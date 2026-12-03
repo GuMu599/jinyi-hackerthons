@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Text;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -62,7 +64,20 @@ namespace Wancheng
             Speaker = speaker;
             Text = text;
             Duration = seconds;
-            Clip = clip;
+            Clip = string.IsNullOrEmpty(clip) ? BuildClipName(speaker, text) : clip;
+        }
+
+        private static string BuildClipName(string speaker, string text)
+        {
+            byte[] input = Encoding.UTF8.GetBytes((speaker ?? string.Empty) + "\n" + (text ?? string.Empty));
+            using (SHA256 hash = SHA256.Create())
+            {
+                byte[] digest = hash.ComputeHash(input);
+                var name = new StringBuilder("line_");
+                for (int i = 0; i < 12; i++)
+                    name.Append(digest[i].ToString("x2"));
+                return name.ToString();
+            }
         }
     }
 
