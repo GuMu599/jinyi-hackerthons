@@ -12,8 +12,13 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATH = os.path.join(ROOT, "wancheng-game", "UnityProject", "Assets", "Wancheng", "Resources", "PaperUi", "dialogue-plate.png")
 
-LEFT = 0.025
-RIGHT = 0.10
+LEFT = 0.12
+RIGHT = 0.16
+
+
+def smooth(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3 - 2 * t)
 
 
 def main():
@@ -30,9 +35,9 @@ def main():
     right_px = max(1, int(w * RIGHT))
     for x in range(w):
         if x < left_px:
-            f = x / left_px
+            f = smooth(x / left_px)
         elif x >= w - right_px:
-            f = (w - 1 - x) / right_px
+            f = smooth((w - 1 - x) / right_px)
         else:
             continue
         for y in range(h):
