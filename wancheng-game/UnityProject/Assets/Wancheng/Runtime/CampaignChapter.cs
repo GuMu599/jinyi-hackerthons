@@ -81,7 +81,9 @@ namespace Wancheng
         private const float TaskNoticeSeconds = 2.85f;
         private CharacterController player;
         private AudioSource ambience, effects, voice;
+        private CampaignHud hud;
         private ChapterPreferences preferences;
+        private float ambienceGain = 1f;
         private CampaignLine[] dialogue = Array.Empty<CampaignLine>();
         private int nextLine;
         private float subtitleRemaining;
@@ -140,6 +142,8 @@ namespace Wancheng
         internal bool IsHandoffPending => enteringNextChapter;
         internal bool IsPaused => pause;
         internal bool OrdersOpen => orders;
+        internal ChapterPreferences CurrentPreferences => qaDriven || Application.isEditor
+            ? preferences : preferences.WithDisplay(Screen.width, Screen.height, Screen.fullScreen);
 
         private void Awake()
         {
@@ -182,7 +186,8 @@ namespace Wancheng
             effects.playOnAwake = false;
             voice = Child("人物 · 对白").AddComponent<AudioSource>();
             voice.playOnAwake = false;
-            gameObject.AddComponent<CampaignHud>().Initialize(this);
+            hud = gameObject.AddComponent<CampaignHud>();
+            hud.Initialize(this);
             BuildStage();
             if (Incoming?.KeepPlayerPose == true)
             {
@@ -257,6 +262,12 @@ namespace Wancheng
         {
             if (!ready || qaDriven)
                 return;
+            if (hud != null && hud.SettingsOpen)
+            {
+                if (Input.GetKeyDown(KeyCode.Escape))
+                    hud.CloseSettings();
+                return;
+            }
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 if (orders)
@@ -447,7 +458,8 @@ namespace Wancheng
 
         protected void BlendAmbience(string cue, float gain)
         {
-            ambience.volume = .33f * preferences.Ambience * Mathf.Clamp01(gain);
+            ambienceGain = Mathf.Clamp01(gain);
+            ambience.volume = .33f * preferences.Ambience * ambienceGain;
             if (string.IsNullOrEmpty(cue) || (ambience.clip != null && ambience.clip.name == cue))
                 return;
 
@@ -500,6 +512,26 @@ namespace Wancheng
         {
             pause = value;
             SetPlayback();
+        }
+
+        internal ChapterPreferences ApplyPreferences(ChapterPreferences requested)
+        {
+            ChapterPreferences applied = requested.WithSupportedDisplay(ChapterPreferences.AvailableDisplaySizes());
+            preferences = applied;
+            AudioListener.volume = applied.Master;
+            ambience.volume = .33f * applied.Ambience * ambienceGain;
+            effects.volume = applied.Effects;
+
+            if (!qaDriven && !Application.isEditor
+                && (Screen.width != applied.Width || Screen.height != applied.Height || Screen.fullScreen != applied.Fullscreen))
+            {
+                FullScreenMode mode = applied.Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
+                Screen.SetResolution(applied.Width, applied.Height, mode);
+            }
+
+            if (!qaDriven)
+                applied.Save();
+            return applied;
         }
 
         private void SetPlayback()
