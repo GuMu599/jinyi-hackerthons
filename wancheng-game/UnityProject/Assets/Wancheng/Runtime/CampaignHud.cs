@@ -27,6 +27,7 @@ namespace Wancheng
         private Texture2D completedPaper, completedStamp, completedRule;
         private GUIStyle title, body, small, objective, action, center, button, primary, subtitle, badge;
         private GUIStyle controlsHint;
+        private Font serif, sans;
         internal bool SettingsOpen => settingsOpen;
 
         internal void Initialize(CampaignChapter chapter)
@@ -501,18 +502,19 @@ namespace Wancheng
 
         private void CreateStyles()
         {
-            Font font = Resources.Load<Font>("WanchengSerif") ?? Resources.Load<Font>("WanchengSans");
-            title = Style(font, 27, Ink, TextAnchor.MiddleLeft);
-            body = Style(font, 22, Ink, TextAnchor.UpperLeft, true);
-            small = Style(font, 19, Ink, TextAnchor.MiddleLeft, true);
-            objective = Style(font, 19, Ivory, TextAnchor.MiddleLeft, true);
-            action = Style(font, 17, Ivory, TextAnchor.MiddleLeft);
-            center = Style(font, 20, Ivory, TextAnchor.MiddleCenter);
-            button = Style(font, 21, Ink, TextAnchor.MiddleCenter);
-            primary = Style(font, 23, Ivory, TextAnchor.MiddleCenter);
-            subtitle = Style(font, 22, Ivory, TextAnchor.MiddleLeft, true);
-            badge = Style(font, 12, new Color32(194, 101, 67, 255), TextAnchor.MiddleCenter);
-            controlsHint = Style(font, 14, Ink, TextAnchor.MiddleCenter);
+            serif = Resources.Load<Font>("WanchengSerif");
+            sans = Resources.Load<Font>("WanchengSans");
+            title = Style(serif, 27, Ink, TextAnchor.MiddleLeft);
+            body = Style(serif, 22, Ink, TextAnchor.UpperLeft, true);
+            small = Style(sans, 19, Ink, TextAnchor.MiddleLeft, true);
+            objective = Style(serif, 19, Ivory, TextAnchor.MiddleLeft, true);
+            action = Style(sans, 17, Ivory, TextAnchor.MiddleLeft);
+            center = Style(serif, 20, Ivory, TextAnchor.MiddleCenter);
+            button = Style(serif, 21, Ink, TextAnchor.MiddleCenter);
+            primary = Style(serif, 23, Ivory, TextAnchor.MiddleCenter);
+            subtitle = Style(sans, 22, Ivory, TextAnchor.MiddleLeft, true);
+            badge = Style(sans, 12, new Color32(194, 101, 67, 255), TextAnchor.MiddleCenter);
+            controlsHint = Style(sans, 14, Ink, TextAnchor.MiddleCenter);
         }
 
         private static GUIStyle Style(Font font, int size, Color color, TextAnchor align, bool wrap = false)

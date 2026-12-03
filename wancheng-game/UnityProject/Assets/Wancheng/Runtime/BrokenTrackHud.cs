@@ -220,9 +220,9 @@ namespace Wancheng
 
         private static GUIStyle Label(Font font, int size, Color color, TextAnchor alignment)
         {
-            return new GUIStyle(GUI.skin.label)
+            return new GUIStyle
             {
-                font = font != null ? font : GUI.skin.font,
+                font = font,
                 fontSize = size,
                 alignment = alignment,
                 wordWrap = false,

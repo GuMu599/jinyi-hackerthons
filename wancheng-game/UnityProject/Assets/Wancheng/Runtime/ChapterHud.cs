@@ -46,8 +46,6 @@ namespace Wancheng
         private Camera sceneCamera;
         private Font serif;
         private Font sans;
-        private bool ownsSerif;
-        private bool ownsSans;
         private Texture2D parchment;
         private Texture2D paperBrush;
         private Texture2D inkBrush;
@@ -703,8 +701,8 @@ namespace Wancheng
 
         private void CreateStyles()
         {
-            sans = ResolveFont("WanchengSans", new[] { "PingFang SC Regular", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Heiti SC Medium", "STHeitiSC-Medium", "Heiti SC", "Hiragino Sans GB", "Arial Unicode MS" }, out ownsSans);
-            serif = ResolveFont("WanchengSerif", new[] { "Songti SC", "Songti SC Regular", "STSongti-SC-Regular", "STSong", "SimSun", "Noto Serif CJK SC" }, out ownsSerif) ?? sans;
+            sans = Resources.Load<Font>("WanchengSans");
+            serif = Resources.Load<Font>("WanchengSerif") ?? sans;
             CreateDrumWaveStyles();
             if (Mode == ChapterView.DrumOnly)
             {
@@ -786,29 +784,6 @@ namespace Wancheng
 
         private static Texture2D PaperTexture(string key) => Resources.Load<Texture2D>("PaperUi/" + key);
 
-        private static Font ResolveFont(string resource, string[] candidates, out bool dynamicOwned)
-        {
-            dynamicOwned = false;
-            Font bundled = Resources.Load<Font>(resource);
-            if (bundled != null)
-                return bundled;
-
-            string[] installed = Font.GetOSInstalledFontNames();
-            foreach (string candidate in candidates)
-            {
-                int index = Array.FindIndex(installed, value => string.Equals(value, candidate, StringComparison.OrdinalIgnoreCase));
-                if (index < 0)
-                    continue;
-                Font dynamicFont = Font.CreateDynamicFontFromOSFont(installed[index], 24);
-                if (dynamicFont != null)
-                {
-                    dynamicOwned = true;
-                    return dynamicFont;
-                }
-            }
-            return null;
-        }
-
         private static GUIStyle Label(Font font, int size, Color color, TextAnchor anchor = TextAnchor.MiddleLeft, bool wrap = false)
         {
             var style = new GUIStyle
@@ -864,10 +839,6 @@ namespace Wancheng
             Destroy(edgeShade);
             Destroy(diamond);
             Destroy(drumWaveTexture);
-            if (ownsSans)
-                Destroy(sans);
-            if (ownsSerif)
-                Destroy(serif);
         }
     }
 }
