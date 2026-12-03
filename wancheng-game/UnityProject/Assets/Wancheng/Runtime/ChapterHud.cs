@@ -60,7 +60,6 @@ namespace Wancheng
         private Texture2D dialogueSpeaker;
         private Texture2D dialogueRule;
         private Texture2D dialogueAnswerPlate;
-        private Texture2D dialogueAnswerKey;
         private Texture2D keyCapTexture;
         private Texture2D orderPlate;
         private Texture2D orderTitleRule;
@@ -453,8 +452,7 @@ namespace Wancheng
                 float answerHeight = height * .64f;
                 var answer = new Rect(linePlate.xMax + answerGap, y + (height - answerHeight) * .5f, answerWidth, answerHeight);
                 Paint(answer, dialogueAnswerPlate != null ? Color.white : Paper, dialogueAnswerPlate);
-                if (dialogueAnswerKey != null)
-                    Paint(new Rect(answer.x + 16f, answer.y + (answer.height - 26f) * .5f, 22f, 26f), Color.white, dialogueAnswerKey);
+                DrawKey(new Rect(answer.x + 16f, answer.y + (answer.height - 26f) * .5f, 22f, 26f), "E");
                 GUI.Label(new Rect(answer.x + 44f, answer.y - 3f, answer.width - 50f, answer.height), "应答", dialogueAnswer);
             }
         }
@@ -801,7 +799,6 @@ namespace Wancheng
             dialogueSpeaker = PaperTexture("speaker-plate");
             dialogueRule = PaperTexture("dialogue-rule");
             dialogueAnswerPlate = PaperTexture("answer-plate");
-            dialogueAnswerKey = PaperTexture("answer-key");
             keyCapTexture = PaperTexture("key-cap");
             keyCapStyle = new GUIStyle(GUIStyle.none)
             {

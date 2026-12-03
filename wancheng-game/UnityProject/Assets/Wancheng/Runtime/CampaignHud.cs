@@ -34,7 +34,7 @@ namespace Wancheng
         private float settingsAppliedUntil;
         private Texture2D paperTexture, paperBrush, brushTexture, focusDot;
         private Texture2D fieldControls, fieldInteraction, fieldObjectiveMark, fieldTargetMark;
-        private Texture2D dialoguePaper, dialogueSpeakerPlate, dialogueRule, dialogueAnswerPlate, dialogueAnswerKey;
+        private Texture2D dialoguePaper, dialogueSpeakerPlate, dialogueRule, dialogueAnswerPlate;
         private Texture2D[] fieldControlPieces;
         private Texture2D interactionKey;
         private Texture2D keyCapTexture;
@@ -65,24 +65,23 @@ namespace Wancheng
             dialogueSpeakerPlate = Resources.Load<Texture2D>("PaperUi/speaker-plate");
             dialogueRule = Resources.Load<Texture2D>("PaperUi/dialogue-rule");
             dialogueAnswerPlate = Resources.Load<Texture2D>("PaperUi/answer-plate");
-            dialogueAnswerKey = Resources.Load<Texture2D>("PaperUi/answer-key");
             interactionKey = Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-interaction-key");
             keyCapTexture = Resources.Load<Texture2D>("PaperUi/key-cap");
             fieldControlPieces = new[]
             {
-                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-key-w"),
-                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-key-a"),
-                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-key-s"),
-                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-key-d"),
+                null, // W 键由 key-cap 键帽绘制，下面 4/6/9/12 位同理
+                null, // A
+                null, // S
+                null, // D
                 Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-label-move"),
                 Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-controls-divider-1"),
-                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-key-shift"),
+                null, // Shift
                 Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-label-run"),
                 Resources.Load<Texture2D>("PaperUi/field-controls-divider"),
-                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-key-tab"),
+                null, // Tab
                 Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-label-orders"),
                 Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-controls-divider-3"),
-                Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-key-esc"),
+                null, // Esc
                 Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-label-pause")
             };
             ordersObjective = Resources.Load<Texture2D>("PaperUi/orders-objective-plate");
