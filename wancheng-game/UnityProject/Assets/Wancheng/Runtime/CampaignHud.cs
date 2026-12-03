@@ -10,6 +10,7 @@ namespace Wancheng
         private static readonly Color Paper = new Color32(231, 214, 183, 255);
         private static readonly Color Ivory = new Color32(248, 235, 208, 255);
         private static readonly Color Rust = new Color32(132, 54, 41, 255);
+        private static readonly Color PlateRed = new Color32(122, 30, 24, 255);
         private static readonly Color Shade = new Color32(32, 27, 23, 209);
         private static readonly Color Line = new Color32(117, 96, 71, 173);
         private static readonly Rect[] FieldControlRects =
@@ -193,14 +194,18 @@ namespace Wancheng
 
                 if (hasSpeaker)
                 {
-                    var speaker = new Rect(x + 8f, y, speakerWidth - 8f, height);
+                    // 红底压在纸带上：上下各内缩 8%，左边与纸带左缘齐平（照样图）
+                    float plateInset = height * .11f;
+                    var speaker = new Rect(x, y + plateInset, speakerWidth, height - plateInset * 2f);
                     Draw(speaker, Color.white, dialogueSpeakerPlate);
                     GUI.Label(new Rect(speaker.x, speaker.y - 4f, speaker.width, speaker.height), game.CurrentSpeaker,
                         game.CurrentSpeaker.IndexOf('\n') >= 0 ? dialogueNameSmall : dialogueName);
                 }
 
-                if (dialogueRule != null)
-                    Draw(new Rect(hasSpeaker ? dialogue.x - 4f : dialogue.x + 8f, y + (height - 40f) * .5f, 6f, 40f), Color.white, dialogueRule);
+                if (hasSpeaker)
+                    Draw(new Rect(dialogue.x + 14f, y + (height - 34f) * .5f, 4f, 34f), PlateRed);
+                else if (dialogueRule != null)
+                    Draw(new Rect(dialogue.x + 8f, y + (height - 40f) * .5f, 6f, 40f), Color.white, dialogueRule);
                 GUI.Label(new Rect(dialogue.x + 31f, y - 4f, lineWidth - 43f, height), line, dialogueText);
 
                 if (showAnswer)

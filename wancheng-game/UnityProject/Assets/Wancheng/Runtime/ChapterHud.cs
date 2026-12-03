@@ -39,6 +39,7 @@ namespace Wancheng
         private static readonly Color Ink = Hex(0x211A12);
         private static readonly Color MutedInk = Hex(0x65523D);
         private static readonly Color Vermilion = Hex(0x8C3326);
+        private static readonly Color PlateRed = Hex(0x7A1E18);
         private static readonly Color PaperLine = Hex(0x897254);
         private static readonly Color Ivory = Hex(0xF1E5CF);
         private static readonly string[] MovementKeys = { "W", "A", "S", "D" };
@@ -439,13 +440,17 @@ namespace Wancheng
 
             if (hasName)
             {
-                var namePlate = new Rect(x + 8f, y, speakerWidth - 8f, height);
+                // 红底压在纸带上：上下各内缩 8%，左边与纸带左缘齐平（照样图）
+                float plateInset = height * .11f;
+                var namePlate = new Rect(x, y + plateInset, speakerWidth, height - plateInset * 2f);
                 Paint(namePlate, Color.white, dialogueSpeaker);
                 GUI.Label(new Rect(namePlate.x, namePlate.y - 4f, namePlate.width, namePlate.height), name,
                     name.IndexOf('\n') >= 0 ? dialogueNameSmall : dialogueName);
             }
-            if (dialogueRule != null)
-                Paint(new Rect(hasName ? linePlate.x - 4f : linePlate.x + 8f, y + (height - 40f) * .5f, 6f, 40f), Color.white, dialogueRule);
+            if (hasName)
+                Paint(new Rect(linePlate.x + 14f, y + (height - 34f) * .5f, 4f, 34f), PlateRed);
+            else if (dialogueRule != null)
+                Paint(new Rect(linePlate.x + 8f, y + (height - 40f) * .5f, 6f, 40f), Color.white, dialogueRule);
             GUI.Label(new Rect(linePlate.x + 31f, y - 4f, lineWidth - 43f, height), line, dialogueInk);
 
             if (showAnswer)
