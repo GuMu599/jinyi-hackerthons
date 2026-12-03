@@ -29,7 +29,7 @@ namespace Wancheng
         private int settingsQualityDraft;
         private float settingsAppliedUntil;
         private Texture2D paperTexture, paperBrush, brushTexture, focusDot;
-        private Texture2D dialogueBody, dialogueSpeaker, fieldControls, fieldInteraction, fieldObjectiveMark, fieldTargetMark;
+        private Texture2D fieldControls, fieldInteraction, fieldObjectiveMark, fieldTargetMark;
         private Texture2D[] fieldControlPieces;
         private Texture2D interactionKey;
         private Texture2D ordersObjective, ordersRule, ordersReturn;
@@ -49,8 +49,6 @@ namespace Wancheng
             paperTexture = Resources.Load<Texture2D>("PaperUi/parchment");
             paperBrush = Resources.Load<Texture2D>("PaperUi/paper-brush");
             brushTexture = Resources.Load<Texture2D>("PaperUi/ink-brush");
-            dialogueBody = Resources.Load<Texture2D>("PaperUi/dialogue-body");
-            dialogueSpeaker = Resources.Load<Texture2D>("PaperUi/dialogue-speaker");
             fieldControls = Resources.Load<Texture2D>("PaperUi/field-controls-strip");
             fieldInteraction = Resources.Load<Texture2D>("PaperUi/field-interaction-strip");
             fieldObjectiveMark = Resources.Load<Texture2D>("PaperUi/field-objective-mark");
@@ -162,9 +160,9 @@ namespace Wancheng
             {
                 float width = Mathf.Min(800, viewport.width * .78f);
                 var band = new Rect(viewport.width * .5f - width * .5f, viewport.height - 179f, width, 58f);
-                Draw(band, dialogueBody != null ? Color.white : Shade, dialogueBody);
+                Draw(band, Shade);
                 var speaker = new Rect(band.x + 8f, band.y + 8f, 93f, 42f);
-                Draw(speaker, dialogueSpeaker != null ? Color.white : Rust, dialogueSpeaker);
+                Draw(speaker, Rust);
                 GUI.Label(speaker, game.CurrentSpeaker, center);
                 GUI.Label(new Rect(speaker.xMax + 13f, band.y + 3f, band.width - 126f, 50f), game.CurrentSubtitle, subtitle);
             }
