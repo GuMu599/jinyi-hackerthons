@@ -12,7 +12,6 @@ namespace Wancheng
         private static readonly List<VisibleName> VisibleNames = new List<VisibleName>();
         private static readonly List<Rect> Occupied = new List<Rect>();
         private static GUIStyle nameStyle;
-        private static Texture2D namePlate;
         private static int drawnFrame = -1;
 
         private Transform head;
@@ -136,9 +135,9 @@ namespace Wancheng
                 {
                     font = Resources.Load<Font>("WanchengSerif"),
                     alignment = TextAnchor.MiddleCenter,
-                    clipping = TextClipping.Overflow
+                    clipping = TextClipping.Overflow,
+                    fontStyle = FontStyle.Bold
                 };
-                namePlate = Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-target-name");
             }
             float scale = Mathf.Clamp(Mathf.Min(Screen.width / 1280f, Screen.height / 720f), .75f, 1.65f);
             nameStyle.fontSize = Mathf.RoundToInt(18f * scale);
@@ -156,17 +155,21 @@ namespace Wancheng
                 Occupied.Add(rect);
 
                 float opacity = 1f - Mathf.InverseLerp(FadeDistance, ShowDistance, name.Distance);
-                if (namePlate != null)
+                Color oldColor = GUI.color;
+                GUI.color = new Color(1f, 1f, 1f, opacity);
+                float outline = Mathf.Max(1f, scale * 1.25f);
+                nameStyle.normal.textColor = new Color(.035f, .027f, .021f, 1f);
+                for (int x = -1; x <= 1; x++)
+                for (int y = -1; y <= 1; y++)
                 {
-                    Color oldColor = GUI.color;
-                    GUI.color = new Color(1f, 1f, 1f, opacity);
-                    GUI.DrawTexture(rect, namePlate, ScaleMode.StretchToFill, true);
-                    GUI.color = oldColor;
+                    if (x == 0 && y == 0)
+                        continue;
+                    var outlineRect = new Rect(rect.x + x * outline, rect.y + y * outline, rect.width, rect.height);
+                    GUI.Label(outlineRect, name.Tag.content, nameStyle);
                 }
-                nameStyle.normal.textColor = new Color(.12f, .09f, .07f, opacity * .94f);
-                GUI.Label(new Rect(rect.x + scale, rect.y + scale, rect.width, rect.height), name.Tag.content, nameStyle);
-                nameStyle.normal.textColor = new Color(.97f, .92f, .81f, opacity);
+                nameStyle.normal.textColor = new Color(.97f, .92f, .81f, 1f);
                 GUI.Label(rect, name.Tag.content, nameStyle);
+                GUI.color = oldColor;
             }
             GUI.depth = oldDepth;
         }

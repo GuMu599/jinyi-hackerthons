@@ -30,6 +30,7 @@ namespace Wancheng
         private float settingsAppliedUntil;
         private Texture2D paperTexture, paperBrush, brushTexture, focusDot;
         private Texture2D fieldControls, fieldInteraction, fieldObjectiveMark, fieldTargetMark;
+        private Texture2D dialoguePaper, dialogueSpeakerPlate;
         private Texture2D[] fieldControlPieces;
         private Texture2D interactionKey;
         private Texture2D ordersObjective, ordersRule, ordersReturn;
@@ -38,7 +39,7 @@ namespace Wancheng
         private Texture2D completedPaper, completedStamp, completedRule;
         private readonly Dictionary<string, Texture2D> settingsArt = new Dictionary<string, Texture2D>();
         private GUIStyle settingsTrack, settingsThumb;
-        private GUIStyle title, body, small, objective, action, center, button, primary, subtitle, badge;
+        private GUIStyle title, body, small, objective, action, center, button, primary, dialogueText, dialogueName, badge;
         private GUIStyle settingsFeedback;
         private Font serif, sans;
         internal bool SettingsOpen => settingsOpen;
@@ -53,6 +54,8 @@ namespace Wancheng
             fieldInteraction = Resources.Load<Texture2D>("PaperUi/field-interaction-strip");
             fieldObjectiveMark = Resources.Load<Texture2D>("PaperUi/field-objective-mark");
             fieldTargetMark = Resources.Load<Texture2D>("PaperUi/field-target-mark");
+            dialoguePaper = Resources.Load<Texture2D>("PaperUi/glass-dialogue-blank");
+            dialogueSpeakerPlate = Resources.Load<Texture2D>("PaperUi/glass-speaker-blank");
             interactionKey = Resources.Load<Texture2D>("PaperUi/ReferenceLayers/field-interaction-key");
             fieldControlPieces = new[]
             {
@@ -158,13 +161,26 @@ namespace Wancheng
 
             if (!string.IsNullOrEmpty(game.CurrentSubtitle))
             {
-                float width = Mathf.Min(800, viewport.width * .78f);
-                var band = new Rect(viewport.width * .5f - width * .5f, viewport.height - 179f, width, 58f);
-                Draw(band, Shade);
-                var speaker = new Rect(band.x + 8f, band.y + 8f, 93f, 42f);
-                Draw(speaker, Rust);
-                GUI.Label(speaker, game.CurrentSpeaker, center);
-                GUI.Label(new Rect(speaker.xMax + 13f, band.y + 3f, band.width - 126f, 50f), game.CurrentSubtitle, subtitle);
+                bool hasSpeaker = !string.IsNullOrWhiteSpace(game.CurrentSpeaker);
+                float speakerWidth = hasSpeaker ? 112f : 0f;
+                float gap = hasSpeaker ? 10f : 0f;
+                float lineWidth = Mathf.Min(700f, viewport.width - speakerWidth - gap - 48f);
+                var line = new GUIContent(game.CurrentSubtitle);
+                float height = Mathf.Max(56f, dialogueText.CalcHeight(line, lineWidth - 44f) + 16f);
+                float totalWidth = speakerWidth + gap + lineWidth;
+                float x = (viewport.width - totalWidth) * .5f;
+                float y = viewport.height - 74f - height;
+
+                if (hasSpeaker)
+                {
+                    var speaker = new Rect(x, y, speakerWidth, height);
+                    Draw(speaker, Color.white, dialogueSpeakerPlate);
+                    GUI.Label(speaker, game.CurrentSpeaker, dialogueName);
+                }
+
+                var dialogue = new Rect(x + speakerWidth + gap, y, lineWidth, height);
+                Draw(dialogue, Color.white, dialoguePaper);
+                GUI.Label(new Rect(dialogue.x + 22f, y, lineWidth - 44f, height), line, dialogueText);
             }
 
             if (showFieldHud && !string.IsNullOrEmpty(game.CurrentHint))
@@ -635,7 +651,8 @@ namespace Wancheng
             center = Style(serif, 20, Ivory, TextAnchor.MiddleCenter);
             button = Style(serif, 21, Ink, TextAnchor.MiddleCenter);
             primary = Style(serif, 23, Ivory, TextAnchor.MiddleCenter);
-            subtitle = Style(sans, 22, Ivory, TextAnchor.MiddleLeft, true);
+            dialogueText = Style(serif, 17, Ink, TextAnchor.MiddleLeft, true);
+            dialogueName = Style(serif, 17, Ivory, TextAnchor.MiddleCenter, true);
             badge = Style(sans, 12, new Color32(194, 101, 67, 255), TextAnchor.MiddleCenter);
             settingsFeedback = Style(sans, 16, Rust, TextAnchor.MiddleLeft);
             settingsTrack = new GUIStyle { fixedHeight = 24 };

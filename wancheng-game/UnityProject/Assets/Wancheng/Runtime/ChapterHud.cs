@@ -736,7 +736,7 @@ namespace Wancheng
             controlLabel = Label(serif, 18, Ivory);
             subtitleLabel = Label(sans, 23, Ivory, TextAnchor.MiddleCenter, true);
             subtitleShadow = Label(sans, 23, Opacity(Color.black, 0.92f), TextAnchor.MiddleCenter, true);
-            dialogueInk = Label(sans, 22, Ink, TextAnchor.MiddleLeft, true);
+            dialogueInk = Label(serif, 17, Ink, TextAnchor.MiddleLeft, true);
             dialogueName = Label(serif, 17, Ivory, TextAnchor.MiddleCenter, true);
 
             gameTitle.fontStyle = FontStyle.Bold;
@@ -760,8 +760,8 @@ namespace Wancheng
             interactionStrip = PaperTexture("field-interaction-strip");
             controlsStrip = PaperTexture("field-controls-strip");
             controlsDivider = PaperTexture("field-controls-divider");
-            dialogueBody = PaperTexture("dialogue-body");
-            dialogueSpeaker = PaperTexture("dialogue-speaker");
+            dialogueBody = PaperTexture("glass-dialogue-blank");
+            dialogueSpeaker = PaperTexture("glass-speaker-blank");
             orderPlate = PaperTexture("orders-objective-plate");
             orderTitleRule = PaperTexture("orders-title-rule");
             orderReturnFrame = PaperTexture("orders-return-frame");
