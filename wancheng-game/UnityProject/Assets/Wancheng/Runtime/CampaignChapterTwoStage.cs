@@ -21,10 +21,8 @@ namespace Wancheng
         private static readonly Vector3 ZhaoCartSpot = new Vector3(1.37f, 0, .44f);
         private static readonly Vector3 CorporalCartSpot = new Vector3(-1.63f, 0, 1.25f);
         private static readonly Vector3 SoldierCartSpot = new Vector3(-1.19f, 0, -1.32f);
-        private static readonly Vector3 MemoryEye = new Vector3(0, 1.02f, 124.38f);
-        private static readonly Vector3 MemoryFocus = new Vector3(.31f, .56f, 126.08f);
         private Transform cart, leftWheel, rightWheel, timber, wu, zhao, corporal, cartSoldier, foe, foeArm, shield;
-        private Transform coatCorner, tyingHand, companyFlag;
+        private Transform companyFlag;
         private LineRenderer workingRope;
         private Pose[] rallyFormation;
 
@@ -32,7 +30,6 @@ namespace Wancheng
         {
             Material mud = Field.Tint("#625748", .2f);
             Material lightWood = Field.Tint("#8d775f", .21f);
-            Material cloth = Field.Tint("#535456");
             if (PreviousRally == null)
                 DressStandaloneWheelScene();
             Field.DressWheel(PreviousRally != null);
@@ -63,8 +60,6 @@ namespace Wancheng
             workingRope.numCornerVertices = 2;
             workingRope.numCapVertices = 3;
             DrawRope(0, 0);
-
-            BuildCoatMemory(cloth, lightWood);
         }
 
         private void DressStandaloneWheelScene()
@@ -160,43 +155,6 @@ namespace Wancheng
             foreach (Transform piece in pieces)
                 piece.SetParent(hub, true);
             return hub;
-        }
-
-        private void BuildCoatMemory(Material cloth, Material lightWood)
-        {
-            Material blanket = Field.Tint("#897356");
-            Material straw = Field.Tint("#6b5a3e");
-            var scene = Field.Group("前夜 · 分衣与行縢", new Vector3(0, 0, 126.7f));
-            Field.Box("漏风棚下的草席", new Vector3(0, -.08f, .4f), new Vector3(7.5f, .16f, 6.8f), straw, false, scene);
-            Field.Box("旧棚顶", new Vector3(0, 2.15f, .55f), new Vector3(6.4f, .14f, 4.66f), Field.DarkWood, false, scene);
-            for (int post = 0; post < 9; post++)
-            {
-                float x = -2.35f + post * .59f;
-                Field.Beam("透出夜风的板缝", new Vector3(x, 0, 2.09f), new Vector3(x + .09f, 2.25f, 2.18f),
-                    new Vector2(.39f, .105f), Field.Wood, false, scene);
-            }
-            Field.Box("压在脚边的旧外衣", new Vector3(-.54f, .38f, -.8f),
-                new Vector3(1.65f, .18f, 1.23f), cloth, false, scene).localRotation = Quaternion.Euler(2, 11, -7);
-            coatCorner = Field.Box("从旁边拉过来的外衣一角", new Vector3(-1.01f, .45f, -.55f),
-                new Vector3(1.05f, .08f, 1.2f), blanket, false, scene);
-            coatCorner.localRotation = Quaternion.Euler(4, -14, -12);
-            Field.Beam("陈安屈起的小腿", new Vector3(.11f, .31f, -1.03f), new Vector3(.35f, .64f, -.54f),
-                new Vector2(.19f, .20f), cloth, false, scene);
-            for (int wrap = 0; wrap < 5; wrap++)
-                Field.Box("行縢 · 层叠布带", new Vector3(.19f + wrap * .029f, .42f + wrap * .035f, -.86f + wrap * .05f),
-                    new Vector3(.207f, .062f, .22f), blanket, false, scene).localRotation = Quaternion.Euler(-49, 9, 17);
-            Field.Beam("吴成伸来的袖口", new Vector3(1.23f, .76f, -.16f), new Vector3(.43f, .62f, -.54f),
-                new Vector2(.185f, .18f), cloth, false, scene);
-            tyingHand = Field.Box("压住布带的手", new Vector3(.37f, .614f, -.58f), new Vector3(.15f, .072f, .11f),
-                Field.Tint("#a47e65"), false, scene);
-            tyingHand.localRotation = Quaternion.Euler(0, 20, 7);
-            Field.Box("避风处的歪倒木箱", new Vector3(1.32f, .17f, .15f), new Vector3(.56f, .38f, .49f),
-                lightWood, false, scene).localRotation = Quaternion.Euler(0, 14, 12);
-            var lamp = Field.Group("旧棚下的暖光", new Vector3(-1.02f, 1.35f, .02f), scene).gameObject.AddComponent<Light>();
-            lamp.type = LightType.Point;
-            lamp.color = new Color(1, .72f, .45f);
-            lamp.range = 4.5f;
-            lamp.intensity = 2.2f;
         }
 
         private void DrawRope(float freed, float tied)

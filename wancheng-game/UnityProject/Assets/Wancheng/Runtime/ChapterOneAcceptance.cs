@@ -3,6 +3,7 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Video;
 
 namespace Wancheng
 {
@@ -158,6 +159,14 @@ namespace Wancheng
             Capture("02e-wake-focus-clear");
             CheckRemainingWakeLines();
 
+            var memory = game.GetComponentInChildren<VideoPlayer>();
+            Check(memory != null && memory.source == VideoSource.Url && File.Exists(new Uri(memory.url).LocalPath),
+                "The family memory plays from the shipped MP4 at its installed filesystem path");
+            float prepareDeadline = Time.realtimeSinceStartup + 15f;
+            while (!memory.isPrepared && Time.realtimeSinceStartup < prepareDeadline)
+                yield return null;
+            Check(memory.isPrepared, "The family video decoder is ready before advancing the opening cut");
+
             AdvanceUntil(() => game.StoryCutActive && game.Hud.CinematicFade >= .999f, 20f);
             Check(game.Phase == ChapterPhase.Wake && string.IsNullOrEmpty(game.Hud.Subtitle),
                 "The first flashback darkens the opening before moving the camera or speaking");
@@ -166,17 +175,43 @@ namespace Wancheng
                 "The first flashback moves the camera beneath a fully black frame");
             yield return new WaitForEndOfFrame();
             Capture("02b-memory-cut-black");
-            AdvanceUntil(() => game.Phase == ChapterPhase.Memory && !string.IsNullOrEmpty(game.Hud.Subtitle), 26f);
-            Check(game.Hud.Mode == ChapterView.Cinematic && !game.Hud.OrderVisible && game.Hud.CinematicFade < .01f,
-                "Memory follows the opening and retains cinematic subtitle mode");
-            AdvanceTime(0.56f);
+            AdvanceTime(1.2f);
+            Check(game.Phase == ChapterPhase.Memory && string.IsNullOrEmpty(game.Hud.Subtitle),
+                "The memory uses the embedded video dialogue without old in-game subtitles");
+            float startDeadline = Time.realtimeSinceStartup + 12f;
+            while (game.Phase == ChapterPhase.Memory && (game.StoryCutActive || memory.time < 2d) &&
+                   Time.realtimeSinceStartup < startDeadline)
+            {
+                game.QaTick(Mathf.Min(Time.unscaledDeltaTime, .1f));
+                yield return null;
+            }
+            Check(game.Phase == ChapterPhase.Memory && !game.StoryCutActive && memory.isPlaying &&
+                  game.Hud.Mode == ChapterView.Cinematic && game.Hud.MemoryFrame == memory.targetTexture &&
+                  !game.Hud.OrderVisible && game.Hud.CinematicFade < .01f && memory.audioTrackCount == 1 &&
+                  memory.GetTargetAudioSource(0) != null && memory.length > 37d && memory.length < 38d,
+                "The memory fades into the video with its own audio track and no gameplay HUD");
             yield return new WaitForEndOfFrame();
             Capture("03-family-memory");
-            CheckMemorySubtitles();
 
-            AdvanceUntil(() => game.Phase == ChapterPhase.Rise, 20f);
-            Check(game.StoryCutActive && game.Hud.CinematicFade >= .999f && string.IsNullOrEmpty(game.Hud.Subtitle),
-                "The childhood memory returns beneath a full black frame before the recalled line");
+            game.QaTick(0f, escape: true);
+            double pausedTime = memory.time;
+            yield return new WaitForSecondsRealtime(.30f);
+            Check(game.Hud.Mode == ChapterView.Paused && !memory.isPlaying && Math.Abs(memory.time - pausedTime) < .10d,
+                "Pausing a memory holds the video and its audio at the current position");
+            game.QaTick(0f, escape: true);
+
+            double memoryLength = memory.length;
+            float memoryDeadline = Time.realtimeSinceStartup + (float)memoryLength + 8f;
+            double lastMemoryTime = pausedTime;
+            while (game.Phase == ChapterPhase.Memory && Time.realtimeSinceStartup < memoryDeadline)
+            {
+                lastMemoryTime = Math.Max(lastMemoryTime, memory.time);
+                game.QaTick(Mathf.Min(Time.unscaledDeltaTime, .1f));
+                yield return null;
+            }
+            Check(lastMemoryTime >= memoryLength - .35d && game.Phase == ChapterPhase.Rise && game.StoryCutActive &&
+                  game.Hud.CinematicFade >= .999f && game.Hud.MemoryFrame == null && string.IsNullOrEmpty(game.Hud.Subtitle),
+                "The video resumes and plays through its ending before returning to the battlefield under black");
             AdvanceUntil(() => !game.StoryCutActive, 4f);
             Vector3 returnEye = game.ViewCamera.transform.position;
             AdvanceTime(.84f);
@@ -193,7 +228,7 @@ namespace Wancheng
             AdvanceUntil(() => game.Phase == ChapterPhase.Searching, 95f);
             Check(game.Hud.Mode == ChapterView.Gameplay && game.Hud.OrderVisible && !game.Hud.OrderComplete,
                 "After standing the correct order is active");
-            Check(game.Hud.OrderToastOpacity > .9f, "The new order appears briefly in the left-hand gameplay HUD");
+            Check(game.Hud.ShowsCurrentOrder, "The current order is pinned to the left-hand gameplay HUD");
             Vector3 eyeOffset = game.ViewCamera.transform.position - game.PlayerFeet;
             Check(Vector2.Distance(Vector2.zero, new Vector2(eyeOffset.x, eyeOffset.z)) < 0.02f && eyeOffset.y > 1.55f && eyeOffset.y < 1.75f,
                 "The redesigned gameplay HUD keeps the camera at the player's first-person eye position");
@@ -264,12 +299,12 @@ namespace Wancheng
 
             float waitUntil = game.PhaseElapsed + 7.75f;
             AdvanceUntil(() => game.PhaseElapsed >= 4.28f, 3f);
-            Check(game.Hud.OrderToastOpacity <= .01f, "The new-order notice fades after a few seconds of active play");
+            Check(game.Hud.ShowsCurrentOrder, "The current order remains visible after the old notice interval");
             yield return new WaitForEndOfFrame();
-            Capture("06a-order-notice-cleared");
+            Capture("06a-order-still-visible");
             game.QaTick(.04f, tab: true);
             Check(game.Hud.Mode == ChapterView.Orders && !game.Hud.OrderComplete,
-                "Tab still opens the active military order after the notice fades");
+                "Tab still opens the active military order while the field HUD is pinned");
             game.QaTick(.04f, tab: true);
             AdvanceUntil(() => game.PhaseElapsed >= waitUntil, 8f);
             Check(!game.Hud.DrumWaveIsVisible, "Waiting or observing in the original position never creates an automatic direction marker");
@@ -548,21 +583,6 @@ namespace Wancheng
                 AdvanceUntil(() => !string.IsNullOrEmpty(game.Hud.Subtitle), 2f);
                 Check(game.Phase == ChapterPhase.Wake && game.Hud.Speaker == speaker && game.Hud.Subtitle == subtitle,
                     $"Opening call keeps the original text and order for {speaker}: {subtitle}");
-            }
-        }
-
-        private void CheckMemorySubtitles()
-        {
-            var expected = new[]
-            {
-                ("父亲", "陈安，扶住这边，不要松手。"), ("陈安", "这样？"), ("父亲", "对。等我扎牢。"),
-                ("母亲", "陈安，吃饭了。叫你爹把手上的活放下。"), ("妹妹", "哥哥，坐我旁边。"), ("陈安", "妈妈，等我洗手。")
-            };
-            foreach (var (speaker, subtitle) in expected)
-            {
-                AdvanceUntil(() => game.Hud.Subtitle == subtitle, 12f);
-                Check(game.Phase == ChapterPhase.Memory && game.Hud.Speaker == speaker,
-                    $"Family memory subtitle matches the document's Mandarin rendering for {speaker}: {subtitle}");
             }
         }
 

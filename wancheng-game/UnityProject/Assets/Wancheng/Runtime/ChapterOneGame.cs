@@ -37,16 +37,6 @@ namespace Wancheng
             new Line("赵平", "陈安！", "04_zhao", 1.35f),
         };
 
-        private static readonly Line[] MemoryLines =
-        {
-            new Line("父亲", "陈安，扶住这边，不要松手。", "05_father", 3.2f),
-            new Line("陈安", "这样？", "06_chen", 1.65f),
-            new Line("父亲", "对。等我扎牢。", "07_father", 2.4f),
-            new Line("母亲", "陈安，吃饭了。叫你爹把手上的活放下。", "08_mother", 4.3f),
-            new Line("妹妹", "哥哥，坐我旁边。", "09_sister", 2.45f),
-            new Line("陈安", "妈妈，等我洗手。", "10_chen", 2.55f),
-        };
-
         private static readonly Line[] ReunionLines =
         {
             new Line("吴成", "陈安，过来搭手。咱们这队运器材。", "14_wu", 3.7f),
@@ -69,11 +59,11 @@ namespace Wancheng
         private const float InteractRange = 3.05f;
         private const float CohesionRange = 9f;
         private const float CompletionNoticeSeconds = 1.75f;
-        private const float OrderNoticeSeconds = 4.2f;
         private const float WakeBeforeFirstCall = 2.20f;
         private const float WakeGapBetweenCalls = .42f;
         private const float WakeBeforeMemory = .64f;
         private const float WakeFocusSettled = 3.02f;
+        private const string MemoryVideoFile = "ChenAnFamilyMemory.mp4";
         private const float RiseStart = 1.35f;
         private const float RecallAt = 2.15f;
         private const float RiseEnd = 4.75f;
@@ -96,11 +86,11 @@ namespace Wancheng
         private CharacterController player;
         private AudioSource voice;
         private AudioSource ambience;
+        private StoryVideo memoryVideo;
         private AudioLowPassFilter muffling;
         private AudioSource effects;
         private AudioSource drumSource;
         private AudioClip battle;
-        private AudioClip home;
         private AudioClip steps;
         private AudioClip order;
         private AudioClip taskComplete;
@@ -196,6 +186,7 @@ namespace Wancheng
             voice.minDistance = 4f;
             voice.maxDistance = 58f;
             voice.dopplerLevel = 0f;
+            memoryVideo = StoryVideo.Create(transform, MemoryVideoFile);
             ambience = NewSource("环境声");
             ambience.loop = true;
             muffling = ambience.gameObject.AddComponent<AudioLowPassFilter>();
@@ -210,7 +201,6 @@ namespace Wancheng
             drumSource.maxDistance = 106f;
             drumSource.dopplerLevel = 0f;
             battle = Resources.Load<AudioClip>("WorldAudio/battle");
-            home = Resources.Load<AudioClip>("WorldAudio/home");
             steps = Resources.Load<AudioClip>("WorldAudio/steps");
             order = Resources.Load<AudioClip>("WorldAudio/order");
             taskComplete = Resources.Load<AudioClip>("WorldAudio/task-complete");
@@ -325,9 +315,12 @@ namespace Wancheng
                     TickWake(dt);
                     break;
                 case ChapterPhase.Memory:
-                    FrameMemory();
-                    if (TickLines(dt, MemoryLines))
+                    if (memoryVideo.Failed || memoryVideo.ReachedEnding)
+                    {
+                        if (!memoryVideo.Failed)
+                            Debug.Log("Chen An's memory video reached its ending.");
                         BeginStoryCut(ChapterPhase.Rise);
+                    }
                     break;
                 case ChapterPhase.Rise:
                     FrameRise();
@@ -342,7 +335,6 @@ namespace Wancheng
                     }
                     break;
                 case ChapterPhase.Searching:
-                    hud.OrderToastOpacity = Mathf.Clamp01((OrderNoticeSeconds - elapsed) / .55f);
                     Walk(dt, move, look, sprint);
                     Search(dt, interact);
                     break;
@@ -384,6 +376,8 @@ namespace Wancheng
 
         private void BeginChapter()
         {
+            hud.MemoryFrame = null;
+            memoryVideo.Prepare();
             SetOverlay(Overlay.None);
             storyCutAge = -1f;
             completionSignalSent = false;
@@ -397,7 +391,7 @@ namespace Wancheng
             Enter(ChapterPhase.Wake);
         }
 
-        private void Enter(ChapterPhase next, bool deferDialogue = false)
+        private void Enter(ChapterPhase next)
         {
             phase = next;
             elapsed = 0f;
@@ -407,7 +401,6 @@ namespace Wancheng
             drumSource.Stop();
             hud.ClearDrumWave();
             hud.OrderVisible = phase == ChapterPhase.Searching;
-            hud.OrderToastOpacity = hud.OrderVisible ? 1f : 0f;
             hud.OrderComplete = complete;
             hud.Status = string.Empty;
             hud.SearchHint = string.Empty;
@@ -428,12 +421,11 @@ namespace Wancheng
                     FrameWake();
                     break;
                 case ChapterPhase.Memory:
-                    FrameMemory();
-                    SetAmbience(home, 0.37f);
-                    if (!deferDialogue)
-                        StartLines(MemoryLines);
+                    SetAmbience(null, 0f);
                     break;
                 case ChapterPhase.Rise:
+                    memoryVideo.Stop();
+                    hud.MemoryFrame = null;
                     FrameRise();
                     SetAmbience(battle, 0.45f);
                     break;
@@ -488,19 +480,36 @@ namespace Wancheng
             storyCutAge += dt;
             if (!storyCutSwapped && storyCutAge >= StoryDissolve.SwapAt)
             {
-                Enter(storyCutTarget, deferDialogue: true);
+                Enter(storyCutTarget);
                 storyCutSwapped = true;
             }
 
+            if (phase == ChapterPhase.Memory && storyCutTarget == ChapterPhase.Memory && storyCutAge >= StoryDissolve.RevealAt)
+                WaitForMemoryFrame(dt);
+
             hud.CinematicFade = StoryDissolve.Opacity(storyCutAge);
             ambience.volume = ambienceBaseVolume * preferences.Ambience * StoryDissolve.RoomTone(hud.CinematicFade);
+            memoryVideo.SetGain(1f - hud.CinematicFade);
             lens.Focus(1f, hud.CinematicFade * .35f);
-            if (storyCutAge < StoryDissolve.Duration)
-                return;
+            if (storyCutAge >= StoryDissolve.Duration)
+            {
+                if (phase == ChapterPhase.Memory)
+                    Debug.Log("Chen An's memory video is visible.");
+                storyCutAge = -1f;
+            }
+        }
 
-            storyCutAge = -1f;
-            if (phase == ChapterPhase.Memory)
-                StartLines(MemoryLines);
+        private void WaitForMemoryFrame(float dt)
+        {
+            if (memoryVideo.ReadyToReveal(dt))
+            {
+                hud.MemoryFrame = memoryVideo.Frame;
+                return;
+            }
+
+            storyCutAge = StoryDissolve.RevealAt;
+            if (memoryVideo.Failed)
+                Enter(ChapterPhase.Rise);
         }
 
         private void SetTitleCamera()
@@ -548,15 +557,6 @@ namespace Wancheng
             if (muffling.enabled)
                 muffling.cutoffFrequency = Mathf.Lerp(640f, 9800f, 1f - blur);
             ambience.volume = ambienceBaseVolume * preferences.Ambience * Mathf.Lerp(.34f, 1f, 1f - blur);
-        }
-
-        private void FrameMemory()
-        {
-            Vector3 point = stage.HomeCamera.position;
-            Vector3 target = stage.HomeLook.position;
-            float drift = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / 16f));
-            Vector3 right = Vector3.Cross(Vector3.up, (target - point).normalized);
-            ViewFrom(point + right * (0.08f * drift) + Vector3.forward * (0.1f * drift), target + Vector3.up * (0.04f * drift));
         }
 
         private void FrameRise()
@@ -1070,6 +1070,7 @@ namespace Wancheng
                 ambience.Pause();
                 effects.Pause();
                 drumSource.Pause();
+                memoryVideo.SetPaused(true);
             }
             else if (wasFrozen && !frozen)
             {
@@ -1077,6 +1078,7 @@ namespace Wancheng
                 ambience.UnPause();
                 effects.UnPause();
                 drumSource.UnPause();
+                memoryVideo.SetPaused(false);
             }
 
             ApplyHudMode();

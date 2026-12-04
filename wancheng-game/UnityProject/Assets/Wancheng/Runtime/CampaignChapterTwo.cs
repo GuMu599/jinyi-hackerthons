@@ -16,6 +16,10 @@ namespace Wancheng
         internal const float ClearedDistance = 3.2f;
         private const float AfterGuardBeat = .28f;
         private const string MainObjective = "任务二 · 抽出牵绳、移开木料，让车脱困";
+        private const string TieObjective = "任务二 · 穿绳并拉紧";
+        private const string ClearTimberHint = "绕到车头，看向挡路的横木。";
+        private const string CartGripHint = "回到车尾，看向两根车把。";
+        private const string PushHint = "W 推车  ·  E 松手";
         private const string Tongpao = "《秦风·无衣》写同袍、修治兵器与共同出征。前夜分盖外衣，眼下同伴遮护你在车边做事；同袍后来也用来称战友。";
         private const string WalkControls = "WASD 移动    鼠标 观察    Tab 军令    Esc 暂停";
         private const string HoldControls = "WASD 移动    鼠标 观察    长按 E 用力    Tab 军令    Esc 暂停";
@@ -49,6 +53,8 @@ namespace Wancheng
         protected override void BuildStage()
         {
             BuildWheelScene();
+            SceneVideo = StoryVideo.Create(transform, "ChenAnLegWrapMemory.mp4");
+            SceneVideo.Prepare();
             if (CampaignNavigation.CanLoad(3))
             {
                 var next = new GameObject("第三章 · 原地接车");
@@ -96,13 +102,14 @@ namespace Wancheng
                     Defend(dt, input);
                     break;
                 case WheelPhase.IntoMemory:
-                    TransitionMemory(entering: true);
+                    TransitionMemory(dt, entering: true);
                     break;
                 case WheelPhase.Memory:
-                    WatchMemory();
+                    if (SceneVideo.Failed || SceneVideo.ReachedEnding)
+                        EndMemory();
                     break;
                 case WheelPhase.OutOfMemory:
-                    TransitionMemory(entering: false);
+                    TransitionMemory(dt, entering: false);
                     break;
                 case WheelPhase.Tie:
                     Walk(dt, input);
@@ -150,6 +157,21 @@ namespace Wancheng
                 WheelPhase.Push => "W 推车    E 松手    Esc 暂停",
                 _ => WalkControls
             });
+            switch (next)
+            {
+                case WheelPhase.Clear:
+                    Objective("任务二 · 移开车头的木料");
+                    Hint(ClearTimberHint);
+                    break;
+                case WheelPhase.Grip:
+                    Objective("任务二 · 回到车尾扶车");
+                    Hint(CartGripHint);
+                    break;
+                case WheelPhase.Push:
+                    Objective("任务二 · 推车越过卡点");
+                    Hint(PushHint);
+                    break;
+            }
         }
 
         private void PullRope(float dt, bool held)
@@ -286,7 +308,7 @@ namespace Wancheng
             SetPhase(WheelPhase.IntoMemory);
         }
 
-        private void TransitionMemory(bool entering)
+        private void TransitionMemory(float dt, bool entering)
         {
             float time = phaseTime - (entering ? AfterGuardBeat : 0f);
             if (entering && phaseTime < AfterGuardBeat + StoryDissolve.FadeOut)
@@ -295,62 +317,59 @@ namespace Wancheng
                 foe.SetPositionAndRotation(Vector3.Lerp(foeBeforeFall.position, FoeStrike + new Vector3(.75f, 0, .27f), tip),
                     Quaternion.Slerp(foeBeforeFall.rotation, Quaternion.Euler(0, 81f, 83f), tip));
             }
-            Fade(StoryDissolve.Opacity(time));
-            float volume = StoryDissolve.RoomTone(ScreenFade);
             if (!memoryCutSwapped && time >= StoryDissolve.SwapAt)
             {
                 memoryCutSwapped = true;
                 if (entering)
                 {
-                    SetCamera(MemoryEye, MemoryFocus + Vector3.left * .52f);
-                    Objective("前夜 · 漏风的棚下");
-                    BlendAmbience("home", volume);
+                    SuppressFieldHud(true);
                 }
                 else
                 {
+                    SceneVideo.Stop();
+                    SceneVideoFrame = null;
                     PlacePlayer(beforeMemory, beforeMemoryLook);
                     wu.position = WuCartSpot + new Vector3(-.98f, 0, -.6f);
                     wu.rotation = Quaternion.Euler(-23f, 160, -4);
-                    Objective(MainObjective);
-                    BlendAmbience("battle", volume);
+                    Objective(TieObjective);
+                    SuppressFieldHud(false);
                 }
             }
-            else
-                BlendAmbience(null, volume);
+
+            if (entering && time >= StoryDissolve.RevealAt)
+            {
+                if (SceneVideo.ReadyToReveal(dt))
+                    SceneVideoFrame = SceneVideo.Frame;
+                else
+                {
+                    time = StoryDissolve.RevealAt;
+                    phaseTime = AfterGuardBeat + time;
+                    if (SceneVideo.Failed)
+                    {
+                        Fade(1f);
+                        EndMemory();
+                        phaseTime = StoryDissolve.FadeOut;
+                        return;
+                    }
+                }
+            }
+
+            Fade(StoryDissolve.Opacity(time));
+            bool battlefieldVisible = entering ? !memoryCutSwapped : memoryCutSwapped;
+            BlendAmbience(null, battlefieldVisible ? StoryDissolve.RoomTone(ScreenFade) : 0f);
+            SceneVideo.SetGain(1f - ScreenFade);
 
             if (time < StoryDissolve.Duration)
                 return;
 
             if (entering)
-                StartMemoryDialogue();
+                SetPhase(WheelPhase.Memory);
             else
                 ResumeAtCart();
         }
 
-        private void StartMemoryDialogue()
+        private void EndMemory()
         {
-            SetPhase(WheelPhase.Memory);
-            PlayLines(new CampaignLine("赵平", "挪过来，盖这边。", 1.65f),
-                new CampaignLine("陈安", "你不冷？", 1.1f),
-                new CampaignLine("赵平", "挨着睡，冻不着。", 1.85f),
-                new CampaignLine("吴成", "行縢松了。腿伸过来，拖着要绊的。", 2.65f),
-                new CampaignLine("陈安", "我自己会系。", 1.4f),
-                new CampaignLine("吴成", "那就系紧。", 1.4f));
-        }
-
-        private void WatchMemory()
-        {
-            float drift = Mathf.SmoothStep(0, 1f, Mathf.InverseLerp(2.7f, 7.8f, phaseTime));
-            Vector3 eye = MemoryEye + new Vector3(drift * .11f, 0, drift * .09f);
-            Vector3 look = Vector3.Lerp(MemoryFocus + Vector3.left * .52f, MemoryFocus, drift);
-            SetCamera(eye, look);
-            float pulled = Mathf.SmoothStep(0, 1f, Mathf.InverseLerp(.25f, 2.4f, phaseTime));
-            coatCorner.localPosition = new Vector3(Mathf.Lerp(-1.01f, -.5f, pulled), .45f, -.55f);
-            float knot = Mathf.SmoothStep(0, 1f, Mathf.InverseLerp(4.7f, 7.9f, phaseTime));
-            tyingHand.localPosition = new Vector3(.37f - knot * .057f, .614f - knot * .035f, -.58f);
-            if (DialoguePlaying)
-                return;
-
             memoryCutSwapped = false;
             SetPhase(WheelPhase.OutOfMemory);
         }
@@ -401,7 +420,7 @@ namespace Wancheng
                 timberGripped = true;
                 timberGripFeet = Feet;
             }
-            Hint(nearby || timberGripped ? "按住 E，把挡在车头前的木料拖到路边" : "绕到车头，看向挡路的横木。");
+            Hint(nearby || timberGripped ? "按住 E，把挡在车头前的木料拖到路边" : ClearTimberHint);
             if (timberGripped)
             {
                 timberMove = Mathf.MoveTowards(timberMove, 1f, dt / 1.85f);
@@ -417,7 +436,7 @@ namespace Wancheng
         private void GripCart(bool pressed)
         {
             bool atGrip = LooksAt(CartGrip + Vector3.forward * travel, 2.4f);
-            Hint(atGrip ? "E 扶住车尾。扶稳后，按 W 推过卡点。" : "回到车尾，看向两根车把。");
+            Hint(atGrip ? "E 扶住车尾。扶稳后，按 W 推过卡点。" : CartGripHint);
             if (atGrip && pressed)
             {
                 SetPhase(WheelPhase.Push);
@@ -444,7 +463,7 @@ namespace Wancheng
                 return;
             }
 
-            Hint("W 推车  ·  E 松手");
+            Hint(PushHint);
             if (input.Move.y <= .05f)
                 return;
 

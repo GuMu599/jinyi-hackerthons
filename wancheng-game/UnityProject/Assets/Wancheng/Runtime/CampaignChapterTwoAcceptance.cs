@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
+using System.IO;
 using UnityEngine;
+using UnityEngine.Video;
 
 namespace Wancheng
 {
@@ -69,6 +71,8 @@ namespace Wancheng
             Vector3 feetBeforeGuard = Feet;
             for (float elapsed = 0f; elapsed < 8f; elapsed += AcceptanceTick)
                 IdleTick();
+            Verify(ShowsCurrentObjective && CurrentObjective.StartsWith("任务二", StringComparison.Ordinal),
+                "The current objective stays visible during an extended wait", log);
             QaTick(AcceptanceTick, new CampaignInput(Vector2.zero, strike: true));
             QaTick(AcceptanceTick, new CampaignInput(Vector2.zero, dodge: true));
             QaAim(Eye.transform.position + Vector3.left * 3f);
@@ -113,26 +117,63 @@ namespace Wancheng
             ExerciseUntil(() => ScreenFade >= .999f, 2.5f, IdleTick);
             Verify(Eye.transform.position == liveEye && !DialoguePlaying, "The wheel flashback reaches black before the camera cut", log);
             ExerciseUntil(() => memoryCutSwapped, 1f, IdleTick);
-            Verify(ScreenFade >= .999f && !DialoguePlaying, "The wheel flashback swaps cameras in black and defers its opening line", log);
+            Verify(ScreenFade >= .999f && FieldHudSuppressed && !DialoguePlaying,
+                "The flashback hides the field guidance under black before opening the video", log);
             yield return new WaitForEndOfFrame();
             capture("02-03a-memory-cut-black");
-            ExerciseUntil(() => phase == WheelPhase.Memory, 2f, IdleTick);
-            Verify(ScreenFade < .01f && DialoguePlaying, "Memory dialogue starts after the picture returns", log);
-            for (int step = 0; step < 148; step++)
-                IdleTick();
+            var video = GetComponentInChildren<VideoPlayer>();
+            Verify(video != null && video.source == VideoSource.Url && File.Exists(new Uri(video.url).LocalPath),
+                "The leg-wrap flashback plays the shipped MP4 from its installed path", log);
+            float readyDeadline = Time.realtimeSinceStartup + 15f;
+            while (phase == WheelPhase.IntoMemory && Time.realtimeSinceStartup < readyDeadline)
+            {
+                QaTick(Mathf.Min(Time.unscaledDeltaTime, .10f));
+                yield return null;
+            }
+            Verify(phase == WheelPhase.Memory && ScreenFade < .01f && video.isPlaying &&
+                SceneVideoFrame != null && FieldHudSuppressed && !DialoguePlaying &&
+                video.length > 24.9d && video.length < 25.2d && video.audioTrackCount == 1,
+                "The 25-second replacement plays with its own sound and a clear picture", log);
+
+            float memoryDeadline = Time.realtimeSinceStartup + (float)video.length + 10f;
+            while (phase == WheelPhase.Memory && video.time < 8d && Time.realtimeSinceStartup < memoryDeadline)
+            {
+                QaTick(Mathf.Min(Time.unscaledDeltaTime, .10f));
+                yield return null;
+            }
+            Verify(phase == WheelPhase.Memory && video.time >= 8d, "The video reaches the leg wrapping shot", log);
             yield return new WaitForEndOfFrame();
             capture("02-03-tongpao-memory");
 
-            ExerciseUntil(() => phase == WheelPhase.OutOfMemory && memoryCutSwapped, 13f, IdleTick);
-            Verify(ScreenFade >= .999f && Vector3.Distance(Eye.transform.position, liveEye) < .04f && !DialoguePlaying,
+            SetPause(true);
+            double pausedAt = video.time;
+            yield return new WaitForSecondsRealtime(.25f);
+            Verify(!video.isPlaying && Math.Abs(video.time - pausedAt) < .10d,
+                "Pausing holds the flashback picture and audio", log);
+            SetPause(false);
+
+            double lastVideoTime = pausedAt;
+            while (phase == WheelPhase.Memory && Time.realtimeSinceStartup < memoryDeadline)
+            {
+                lastVideoTime = Math.Max(lastVideoTime, video.time);
+                QaTick(Mathf.Min(Time.unscaledDeltaTime, .10f));
+                yield return null;
+            }
+            Verify(phase == WheelPhase.OutOfMemory && lastVideoTime >= video.length - StoryDissolve.FadeOut - .1d,
+                "The flashback resumes and plays through to the fade back to the cart", log);
+
+            ExerciseUntil(() => phase == WheelPhase.OutOfMemory && memoryCutSwapped, 3f, IdleTick);
+            Verify(ScreenFade >= .999f && SceneVideoFrame == null && Vector3.Distance(Eye.transform.position, liveEye) < .04f && !DialoguePlaying,
                 "The camera returns to the same field position during black before releasing play", log);
             ExerciseUntil(() => phase == WheelPhase.Tie, 3f, IdleTick);
-            Verify(ScreenFade < .01f && DialoguePlaying, "The return to the rope reveals the field before resuming dialogue", log);
+            Verify(ScreenFade < .01f && DialoguePlaying && ShowsCurrentObjective && CurrentObjective.Contains("穿绳"),
+                "The return to the cart shows where to rethread the rope before resuming play", log);
             WalkForAcceptance(WheelWorkFeet);
             QaAim(RopeKnotAim);
             ExerciseUntil(() => phase == WheelPhase.Clear, 3f,
                 () => QaTick(AcceptanceTick, new CampaignInput(Vector2.zero, holdUse: true)));
-            Verify(threading == 1f && timberMove == 0f, "The player rethreads the rope while the blocking beam still occupies the route", log);
+            Verify(threading == 1f && timberMove == 0f && CurrentHint == ClearTimberHint,
+                "Finishing the rope immediately shows how to reach the blocking timber", log);
             WalkForAcceptance(BeamWorkFeet);
             QaAim(TimberGripPoint);
             for (int step = 0; step < 16; step++)
@@ -146,6 +187,8 @@ namespace Wancheng
             ExerciseUntil(() => phase == WheelPhase.Grip, 4f,
                 () => QaTick(AcceptanceTick, new CampaignInput(Vector2.zero, holdUse: true)));
             Verify(Vector3.Distance(timber.position, BlockingBeam) > 3f && travel == 0, "The timber physically clears before the cart can leave", log);
+            Verify(CurrentObjective.Contains("扶车") && CurrentHint == CartGripHint,
+                "Clearing the timber immediately updates both task and interaction guidance to the cart", log);
             yield return new WaitForEndOfFrame();
             capture("02-04-cleared-wood");
 
@@ -154,7 +197,8 @@ namespace Wancheng
             WalkForAcceptance(CartWorkFeet);
             QaAim(CartGrip);
             QaTick(AcceptanceTick, new CampaignInput(Vector2.zero, pressedUse: true));
-            Verify(phase == WheelPhase.Push && travel == 0, "E takes the cart without falsely completing Q2", log);
+            Verify(phase == WheelPhase.Push && travel == 0 && CurrentHint == PushHint,
+                "Taking the cart immediately displays the push control without completing the task", log);
             for (int step = 0; step < 22; step++)
                 QaTick(AcceptanceTick, new CampaignInput(Vector2.up));
             float stopped = travel;

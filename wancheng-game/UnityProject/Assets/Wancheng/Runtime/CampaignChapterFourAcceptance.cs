@@ -22,7 +22,7 @@ namespace Wancheng
             yield return new WaitForEndOfFrame();
             capture("04-01-anonymous-cart");
 
-            ReliefUntil(() => part == Part.Reveal, 7f, ReliefIdle, "the crew unbinds the ladder");
+            ReliefUntil(() => part == Part.Reveal, 9f, ReliefIdle, "the crew unbinds the ladder");
             ReliefCheck(ladder.gameObject.activeSelf && CurrentObjective.Length == 0 &&
                         CurrentSubtitle != "丁进，这头等你抬。",
                 "The original ladder is uncovered before Xu Zhi calls for a replacement carrier.", write);

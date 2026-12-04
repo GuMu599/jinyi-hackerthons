@@ -3,6 +3,7 @@ using System.Collections;
 using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Video;
 
 namespace Wancheng
 {
@@ -57,10 +58,16 @@ namespace Wancheng
             AudioClip complete = Resources.Load<AudioClip>("WorldAudio/task-complete");
             Check(complete != null && complete.length > .20f && complete.length < 1f && complete != Resources.Load<AudioClip>("WorldAudio/order"),
                 "Task completion has a dedicated brief audible cue distinct from the new-order sound.");
+            var memory = FindObjectOfType<VideoPlayer>();
             float timeout = Time.realtimeSinceStartup + 60f;
             CampaignChapterTwo second;
             while ((second = FindObjectOfType<CampaignChapterTwo>()) == null)
             {
+                if (memory != null && memory.isPrepared)
+                {
+                    timeout += (float)memory.length;
+                    memory = null;
+                }
                 if (Time.realtimeSinceStartup > timeout)
                     throw new InvalidOperationException("Chapter Two did not start from the first chapter.");
                 yield return null;

@@ -134,6 +134,11 @@ namespace Wancheng
                     readingCompleted = false;
                     selectedOrder = -1;
                 }
+                if (game.SceneVideoFrame != null)
+                {
+                    Draw(viewport, Color.black);
+                    GUI.DrawTexture(viewport, game.SceneVideoFrame, ScaleMode.ScaleToFit, false);
+                }
                 if (game.ScreenFade > 0f)
                     Draw(viewport, new Color(0, 0, 0, game.ScreenFade));
                 if (settingsOpen)
@@ -158,7 +163,8 @@ namespace Wancheng
             bool showFieldHud = !game.FieldHudSuppressed && game.ScreenFade < CampaignChapter.FieldHudFadeThreshold;
             if (showFieldHud)
             {
-                DrawObjectiveNotice();
+                if (game.ShowsCurrentObjective)
+                    DrawCurrentObjective();
                 DrawCampaignControls(viewport);
                 if (game.DragProgress >= 0f)
                     DrawDragArc(viewport);
@@ -236,25 +242,18 @@ namespace Wancheng
             }
         }
 
-        private void DrawObjectiveNotice()
+        private void DrawCurrentObjective()
         {
-            float opacity = game.ObjectiveNoticeOpacity;
-            if (opacity <= 0f)
-                return;
-
             var heading = new Rect(14f, 18f, 419f, 46f);
-            Draw(new Rect(heading.x + 2f, heading.y + 3f, heading.width, heading.height), new Color(0, 0, 0, .28f * opacity));
-            Draw(heading, WithOpacity(Color.white, opacity), paperBrush);
-            Draw(new Rect(14f, 70f, 439f, 55f), WithOpacity(Shade, opacity), brushTexture);
-            Color previous = GUI.color;
-            GUI.color = WithOpacity(previous, opacity);
+            Draw(new Rect(heading.x + 2f, heading.y + 3f, heading.width, heading.height), new Color(0, 0, 0, .28f));
+            Draw(heading, Color.white, paperBrush);
+            Draw(new Rect(14f, 70f, 439f, 55f), Shade, brushTexture);
             GUI.Label(new Rect(29f, 19f, 385f, 42f), game.ChapterHeading, title);
             if (fieldObjectiveMark != null)
                 Draw(new Rect(25f, 78f, 20f, 27f), Color.white, fieldObjectiveMark);
             else
                 GUI.Label(new Rect(31f, 74f, 9f, 37f), "◆", badge);
             GUI.Label(new Rect(48f, 72f, 377f, 46f), game.CurrentObjective, objective);
-            GUI.color = previous;
         }
 
         private void DrawCampaignControls(Rect viewport)

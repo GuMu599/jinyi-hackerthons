@@ -17,7 +17,8 @@ namespace Wancheng
         internal string SearchHint;
         public Transform AnswerAnchor;
         public float CinematicFade;
-        internal float OrderToastOpacity;
+        internal Texture MemoryFrame;
+        internal bool ShowsCurrentOrder => Mode == ChapterView.Gameplay && OrderVisible && !OrderComplete;
 
         public event Action StartRequested;
         public event Action ResumeRequested;
@@ -143,7 +144,13 @@ namespace Wancheng
 
             try
             {
-                if (CinematicFade > 0 && (Mode == ChapterView.Cinematic || Mode == ChapterView.Gameplay))
+                if (MemoryFrame != null)
+                {
+                    Paint(viewport, Color.black);
+                    GUI.DrawTexture(viewport, MemoryFrame, ScaleMode.ScaleToFit, false);
+                }
+
+                if (CinematicFade > 0 && (MemoryFrame != null || Mode == ChapterView.Cinematic || Mode == ChapterView.Gameplay))
                     Paint(viewport, Opacity(Color.black, Mathf.Clamp01(CinematicFade)));
 
                 switch (Mode)
@@ -293,20 +300,12 @@ namespace Wancheng
         private void DrawGameplay(Rect viewport)
         {
             DrawDrumWave(viewport);
-            bool searching = OrderVisible && !OrderComplete;
+            bool searching = ShowsCurrentOrder;
             if (searching)
             {
-                if (OrderToastOpacity > 0f)
-                {
-                    Color previous = SetGuiOpacity(OrderToastOpacity);
-                    DrawChapterRibbon();
-                    DrawTaskBrush("认旗归队");
-                    if (string.IsNullOrEmpty(SearchHint))
-                        DrawSearchHint("找宽横纹旗，靠近并看向吴成，按 E 应答。");
-                    GUI.color = previous;
-                }
-                if (!string.IsNullOrEmpty(SearchHint))
-                    DrawSearchHint(SearchHint);
+                DrawChapterRibbon();
+                DrawTaskBrush("认旗归队");
+                DrawSearchHint(string.IsNullOrEmpty(SearchHint) ? "找宽横纹旗，靠近并看向吴成，按 E 应答。" : SearchHint);
                 DrawControls(viewport);
             }
             else if (!string.IsNullOrEmpty(Status))

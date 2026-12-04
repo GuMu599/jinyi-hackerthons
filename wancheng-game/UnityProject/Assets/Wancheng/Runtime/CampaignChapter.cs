@@ -90,8 +90,6 @@ namespace Wancheng
 
         private const float EyeHeight = 1.66f;
         private const int PlayerLayer = 2;
-        private const float ObjectiveNoticeSeconds = 4f;
-        private const float ObjectiveNoticeFadeSeconds = .45f;
         internal const float FieldHudFadeThreshold = .72f;
         private const float TaskNoticeSeconds = 2.85f;
         private CharacterController player;
@@ -102,7 +100,6 @@ namespace Wancheng
         private CampaignLine[] dialogue = Array.Empty<CampaignLine>();
         private int nextLine;
         private float subtitleRemaining;
-        private float objectiveNoticeRemaining;
         private float noticeRemaining;
         private float yaw, pitch, fallSpeed, stepTime;
         private bool ready, qaDriven, pause, orders, continuousEntry, enteringNextChapter;
@@ -114,6 +111,7 @@ namespace Wancheng
 
         protected CampaignFieldArt Field { get; private set; }
         protected Camera Eye { get; private set; }
+        private protected StoryVideo SceneVideo { get; set; }
         protected CampaignBattlefieldHandoff Incoming { get; private set; }
         protected Vector3 Feet => player.transform.position;
         protected ChapterStage PreviousRally { get; private set; }
@@ -129,8 +127,9 @@ namespace Wancheng
             _ => Title
         };
         internal string CurrentObjective { get; private set; } = string.Empty;
-        internal float ObjectiveNoticeOpacity => pause || orders || IsFinished || ScreenFade >= FieldHudFadeThreshold
-            ? 0f : Mathf.Clamp01(objectiveNoticeRemaining / ObjectiveNoticeFadeSeconds);
+        internal bool ShowsCurrentObjective => !pause && !orders && !IsFinished && !FieldHudSuppressed &&
+            ScreenFade < FieldHudFadeThreshold && !string.IsNullOrEmpty(CurrentObjective);
+        internal Texture SceneVideoFrame { get; set; }
         internal string CurrentHint { get; private set; } = string.Empty;
         internal string CurrentControls { get; private set; } = "WASD 移动    鼠标 观察    Shift 快跑    E 互动    Tab 军令    Esc 暂停";
         internal string CurrentSpeaker { get; private set; } = string.Empty;
@@ -319,8 +318,6 @@ namespace Wancheng
         {
             if (IsFinished || orders || pause || enteringNextChapter)
                 return;
-            if (objectiveNoticeRemaining > 0f && ScreenFade < FieldHudFadeThreshold)
-                objectiveNoticeRemaining = Mathf.Max(0f, objectiveNoticeRemaining - dt);
             if (noticeRemaining > 0f)
             {
                 noticeRemaining = Mathf.Max(0f, noticeRemaining - dt);
@@ -397,15 +394,7 @@ namespace Wancheng
                 distance - .42f, ~(1 << PlayerLayer), QueryTriggerInteraction.Ignore);
         }
 
-        protected void Objective(string text)
-        {
-            text ??= string.Empty;
-            if (string.Equals(CurrentObjective, text, StringComparison.Ordinal))
-                return;
-
-            CurrentObjective = text;
-            objectiveNoticeRemaining = text.Length > 0 ? ObjectiveNoticeSeconds : 0f;
-        }
+        protected void Objective(string text) => CurrentObjective = text ?? string.Empty;
         protected void Hint(string text) => CurrentHint = text;
         protected void Controls(string text) => CurrentControls = text;
         protected void Progress(float amount = -1f) => ActionProgress = amount < 0f ? -1f : Mathf.Clamp01(amount);
@@ -553,6 +542,7 @@ namespace Wancheng
         {
             bool frozen = orders || pause;
             Time.timeScale = frozen ? 0f : 1f;
+            SceneVideo?.SetPaused(frozen);
             if (frozen)
             {
                 ambience.Pause();
